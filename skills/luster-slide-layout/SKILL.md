@@ -5,6 +5,18 @@ description: 为凌云光（LUSTER）制作、保真美化、局部编辑和审�
 
 # LUSTER Slide Layout
 
+## 每次调用前先检查 GitHub 更新
+
+令 `SKILL_DIR` 指向本入口所在的真实目录。每次调用都先执行下方命令，找样页、审稿和同一会话再次调用也要检查。
+
+```sh
+python3 -B "${SKILL_DIR}/scripts/sync_github.py"
+```
+
+- 只跟踪 [LUSTER Skills 主分支的本技能目录](https://github.com/Kevin-ho616/LUSTER-Skills/tree/main/skills/luster-slide-layout)。首次使用时脚本核对安装文件并记录版本。后续有更新时自动备份、同步并校验，保留本地环境。
+- 检查完成后从磁盘重读本入口，再按任务读取所需参考、模板和业务材料。本次重读不重复检查。更新成功时简要说明版本变化。
+- 网络或权限受限时按当前会话的授权流程重试。仍失败、版本分叉、与本地修改冲突或校验失败时，说明原因，保留原有同步基准，下次调用再查。只有本地副本完整可用时才继续。
+
 ## 先确定任务
 
 - **找版式或样张**。先查[可视化版式索引](references/layout-index.md)，根据汇报任务查看对应分类图，用“样册名 + 原页码”定位原生对象。连贯浏览可用[可编辑索引](references/layout-index.pptx)或[带书签的 PDF](references/layout-index.pdf)。只问资源时直接答复。
