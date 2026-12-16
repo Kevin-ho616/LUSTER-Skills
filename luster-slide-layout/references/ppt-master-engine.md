@@ -10,7 +10,7 @@
 
 ---
 
-**品牌与资源**　标准内页双行标识含 688400，宽 3.77 厘米，标题、分区与图表执行[公司版式](layouts.md)和[浅色规范](visual-system.md)。先从[实页索引](layout-index.md)选型。引擎的 33 种图表和 6 种表格是 SVG 参考，只有受支持且正确标记的对象才可导出为原生图表和表格。导出后须检查数据与对象类型。旁白及音效使用前区分本地音频、模型与联网服务。
+**品牌与资源**　标准内页双行标识含 688400，宽 3.77 厘米，标题、分区与图表执行[公司版式](layouts.md)和[浅色规范](visual-system.md)。新建逻辑图先读[原生主图方法](native-diagrams.md)，按结构绘制。需要找现有样页时查[实页索引](layout-index.md)。引擎的 33 种图表和 6 种表格是 SVG 参考，只有受支持且正确标记的对象才可导出为原生图表和表格。导出后须检查数据与对象类型。旁白及音效使用前区分本地音频、模型与联网服务。
 
 ## 一、五条执行路径如何路由选择
 
@@ -18,7 +18,7 @@
 
 | 任务形态 | 推荐路径 | 核心工具与入口 |
 | --- | --- | --- |
-| **1. 基于凌云光原版 `.pptx` 母版快速成稿**（强保真公司母版、原生表格、内嵌 Excel 折线/柱图/瀑布图） | **原生母版直出路线** | 复制 `assets/luster-starter.pptx`，用 `python-pptx` 直接填充原生占位符、表格、图表与矢量图标（遵循 `references/workplace-layouts.md` §六 OOXML 规范）。 |
+| **1. 基于凌云光原版 `.pptx` 母版快速成稿**（强保真公司母版、原生表格、内嵌 Excel 折线/柱图/瀑布图） | **原生母版直出路线** | 逻辑架构与图文主图优先使用独立的[原生生成器](../scripts/native_diagrams.py)。其他新稿复制 `assets/luster-starter.pptx`，用 `python-pptx` 直接填充原生占位符、表格、图表与矢量图标（遵循 `references/workplace-layouts.md` §六 OOXML 规范）。 |
 | **2. 复杂多页矢量精排 / 高自由度图形与原生公式** | **PPT Master 矢量转原生 PPTX 流** | 入口：`${ENGINE_DIR}/workflows/profiles/quick-generate.md`（直出）或 `${ENGINE_DIR}/workflows/generate-pptx.md`。默认指定 `${ENGINE_DIR}/templates/decks/luster` 为凌云光模板根路径，最后用 `svg_to_pptx.py --native-charts-and-tables` 直接导出原生可编辑 `.pptx`（不输出 HTML 演示）。 |
 | **3. 同事既有 PPTX 保真美化 / 1:1 重排** | **Beautify 1:1 美化流 + 双向核对** | 入口：`${ENGINE_DIR}/workflows/profiles/beautify-pptx.md`（用 `beautify_inventory.py` 冻结逐页文案与数据，重排后同时用 `beautify_inventory.py --verify` 与本技能 `scripts/compare_copy.py` 核对保真）。 |
 | **4. 既有 PPTX 局部改字、删重排页、加备注/动效/旁白（原视觉不动）** | **Edit Native Round-trip 无损流** | 入口：`${ENGINE_DIR}/workflows/edit-native-pptx.md`：`pptx_to_svg.py --roundtrip` → 仅修改计划页与 `page_plan.json` → `svg_to_pptx.py --roundtrip`（未改页字节级无损还原）。 |
