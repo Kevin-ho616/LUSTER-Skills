@@ -2,7 +2,7 @@
 
 为凌云光的产品介绍、技术评审和项目汇报制作可编辑的 PowerPoint。可以按图挑选样页，保留原文美化现有稿件，或从文档和数据开始策划新稿。
 
-**[按图选版](references/layout-index.md) · [下载可编辑 PPTX 索引](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/skills/luster-slide-layout/references/layout-index.pptx) · [下载带书签的 PDF](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/skills/luster-slide-layout/references/layout-index.pdf) · [查看 SKILL.md](SKILL.md)**
+**[按图选版](references/layout-index.md) · [下载可编辑 PPTX 索引](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/luster-slide-layout/references/layout-index.pptx) · [下载带书签的 PDF](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/luster-slide-layout/references/layout-index.pdf) · [查看 SKILL.md](SKILL.md)**
 
 ## 一键安装
 

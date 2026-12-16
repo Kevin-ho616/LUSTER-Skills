@@ -13,7 +13,7 @@ description: 为凌云光（LUSTER）制作、保真美化、局部编辑和审�
 python3 -B "${SKILL_DIR}/scripts/sync_github.py"
 ```
 
-- 只跟踪 [LUSTER Skills 主分支的本技能目录](https://github.com/Kevin-ho616/LUSTER-Skills/tree/main/skills/luster-slide-layout)。首次使用时脚本核对安装文件并记录版本。后续有更新时自动备份、同步并校验，保留本地环境。
+- 只跟踪 [LUSTER Skills 主分支的本技能目录](https://github.com/Kevin-ho616/LUSTER-Skills/tree/main/luster-slide-layout)。首次使用时脚本核对安装文件并记录版本。后续有更新时自动备份、同步并校验，保留本地环境。
 - 检查完成后从磁盘重读本入口，再按任务读取所需参考、模板和业务材料。本次重读不重复检查。更新成功时简要说明版本变化。
 - 网络或权限受限时按当前会话的授权流程重试。仍失败、版本分叉、与本地修改冲突或校验失败时，说明原因，保留原有同步基准，下次调用再查。只有本地副本完整可用时才继续。
 

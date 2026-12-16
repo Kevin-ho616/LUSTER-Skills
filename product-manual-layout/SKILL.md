@@ -7,7 +7,7 @@ description: 设计或精修产品手册、操作手册、宣传册和产品目�
 
 ## 每次调用前先检查 GitHub 更新
 
-每次调用先查询 [LUSTER Skills 中本技能的最新提交](https://api.github.com/repos/Kevin-ho616/LUSTER-Skills/commits?sha=main&path=skills/product-manual-layout&per_page=1)。只跟踪 `main` 分支的 `skills/product-manual-layout/`。将最新提交号与本技能安装目录下的 `.luster-sync-base` 比较，相同就直接继续。其他目录的改动不触发更新。
+每次调用先查询 [LUSTER Skills 中本技能的最新提交](https://api.github.com/repos/Kevin-ho616/LUSTER-Skills/commits?sha=main&path=product-manual-layout&per_page=1)。只跟踪 `main` 分支的 `product-manual-layout/`。将最新提交号与本技能安装目录下的 `.luster-sync-base` 比较，相同就直接继续。其他目录的改动不触发更新。
 
 - 首次使用若没有本地基准，先核对该提交的技能文件。内容一致时将提交号写入 `.luster-sync-base`。若有差异，先备份、查明来源并保留本地修改，不能直接覆盖或假定已经同步。
 - 有新提交时，先备份本地技能，以已记录的提交为基准，在临时目录合并本技能的全部变更，保留本地修改和本规则。校验入口、引用和配套文件后再写回，回读无误才将 `.luster-sync-base` 更新为本次核对的提交。立即重读新版入口及所需参考文件，再执行本次任务。此次重读不重复触发检查。
