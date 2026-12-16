@@ -16,7 +16,13 @@
 npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout --agent codex -g -y
 ```
 
-安装后可以直接在 Codex 中输入这句话。
+如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在包含 `skills` 文件夹的目录中运行以下命令。
+
+```bash
+npx -y skills@latest add . --skill luster-slide-layout --agent codex -g -y
+```
+
+安装后可以在 Codex 中试用。
 
 > 用 $luster-slide-layout 找一张能对比五种设备配置的样页，告诉我样册名称和页码。
 
