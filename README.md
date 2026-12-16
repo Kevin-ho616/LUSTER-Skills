@@ -7,26 +7,37 @@
 | 技能 | 适用场景 | 快速入口 |
 | --- | --- | --- |
 | [LUSTER Slide Layout](skills/luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](skills/luster-slide-layout/references/layout-index.md) · [技能说明](skills/luster-slide-layout/SKILL.md) |
+| [产品手册分层排版](skills/product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](skills/product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](skills/product-manual-layout/SKILL.md) |
 
 ## 安装到 Codex
 
-安装演示文稿排版技能需要 Node.js、npx 和 Git。在终端运行以下命令即可全局安装。
+准备好 Node.js、npx 和 Git 后，按需运行对应的安装命令。
+
+**演示文稿排版**
 
 ```bash
 npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout --agent codex -g -y
 ```
 
-如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在包含 `skills` 文件夹的目录中运行以下命令。
+**产品手册分层排版**
+
+```bash
+npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill product-manual-layout --agent codex -g -y
+```
+
+如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在包含 `skills` 文件夹的目录中运行以下命令。安装手册技能时，将 `luster-slide-layout` 换成 `product-manual-layout`。
 
 ```bash
 npx -y skills@latest add . --skill luster-slide-layout --agent codex -g -y
 ```
 
-安装后可以在 Codex 中试用。
+## 调用示例
 
 > 用 $luster-slide-layout 找一张能对比五种设备配置的样页，告诉我样册名称和页码。
 
-浏览版式可以直接打开[样页索引](skills/luster-slide-layout/references/layout-index.md)。制作或编辑 PPTX 前，请按[引擎配置](skills/luster-slide-layout/README.md#引擎配置)准备 Python 环境。
+> 用 $product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页。
+
+浏览演示文稿版式可以直接打开[样页索引](skills/luster-slide-layout/references/layout-index.md)。制作或编辑 PPTX 前，请按[引擎配置](skills/luster-slide-layout/README.md#引擎配置)准备 Python 环境。
 
 ## 收录新技能
 
