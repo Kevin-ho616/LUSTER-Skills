@@ -10,6 +10,17 @@
 
 > 本版供设计评审。原字体未注明公开分发和商用许可。对外发布、商用、上线网页或再次分发字体前，请先确认相应授权。
 
+## 宣传片
+
+点击动图打开带声音的 MP4 原片。两版均为 1920 × 1080、60 帧/秒，预览动图各截取了四段画面。
+
+| [▶ 快节奏版 · 约 70 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-fast.mp4) | [▶ 动态展示版 · 约 75 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-full.mp4) |
+| :--- | :--- |
+| [![车载仪表、展馆广告与航站楼的应用片段](showcase/films/fast.webp)](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-fast.mp4) | [![R 的切角、产品包装、杂志与腕表界面片段](showcase/films/full.webp)](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-full.mp4) |
+| 看车速从两位数跳到三位数，再对照航班信息里的等宽数字。 | 看字母 R 的斜腿如何成形，再看同一套字在包装和杂志上的大小变化。 |
+
+若浏览器直接下载视频，可用本地播放器打开。[查看两支原片](showcase/films/)
+
 ## 快速上手
 
 | 你要做什么 | 选哪个文件 | 怎么用 |

@@ -15,6 +15,10 @@
 
 适合试排演示封面的英文标题、产品手册的型号和图表里的关键数字。含英文字母、数字及常用符号，不含汉字。桌面字体需单独安装，使用前请查看授权说明。
 
+| [▶ 快节奏版 · 约 70 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-fast.mp4) | [▶ 动态展示版 · 约 75 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-full.mp4) |
+| :--- | :--- |
+| [![车载仪表、展馆广告与航站楼的应用片段](fonts/hunter-luster-sans/showcase/films/fast.webp)](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-fast.mp4) | [![R 的切角、产品包装、杂志与腕表界面片段](fonts/hunter-luster-sans/showcase/films/full.webp)](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-full.mp4) |
+
 [查看字样、用法与许可说明](fonts/hunter-luster-sans/) · [下载独立字体包（ZIP）](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/HunterLusterSans-Bold-0.110.zip)
 
 ## 安装到 Codex
