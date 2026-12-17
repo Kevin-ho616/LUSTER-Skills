@@ -14,7 +14,7 @@
 
 ## 十类主图怎样选
 
-下表列出[生成脚本](../scripts/native_diagrams.py)能直接绘制的 27 种构图。分类是读图任务。具体效果还要结合内容判断。下列数量指脚本实现范围，非设计定律。
+[完整选型表](native-atlas.md)按十类列出 120 种构图、语义、条数和必填字段。下表讲解最初 27 种画法及旧输入的用法。[生成脚本](../scripts/native_diagrams.py)接受指定版式或根据语义与容量推荐构图。同一条目数可以有完全不同的阅读路径。
 
 | 类别 | 选择依据及自动画法 | 误用与处理 |
 | --- | --- | --- |
@@ -105,6 +105,7 @@
 PY="${SKILL_DIR}/.venv/bin/python"
 "$PY" -B "${SKILL_DIR}/scripts/native_diagrams.py" "分页内容.json" "主图工作稿.pptx"
 "$PY" -B "${SKILL_DIR}/scripts/test_native_diagrams.py"
+"$PY" -B "${SKILL_DIR}/scripts/test_catalog.py"
 "$PY" -B "${SKILL_DIR}/ppt-master/scripts/attribution_guard.py"
 "$PY" -B "${SKILL_DIR}/ppt-master/scripts/pptx_delivery_check.py" "主图工作稿.pptx"
 ```
@@ -113,12 +114,12 @@ PY="${SKILL_DIR}/.venv/bin/python"
 - `focus` 与 `links` 中的序号从 1 开始。只在有依据时指定焦点。按叙述顺序给出条目。`[2,3]` 表示第二项到第三项。单链按顺序编号，闭环显式补末项到第一项。四周有分支时写出每条边。树与单向分支支持单根、最多四层六个叶节点。并行汇合为首项分到所有中间项，再由各项进入末项。其他网状依赖需要单独布线。
 - 双循环按 `1→2→3→1`、`1→4→5→1` 写六条边，`loops` 为两条回路名。环心或回程带上的短主题用 `subject`。层级无边时按上到下排列。棱锥从顶到底输入，筛选漏斗加 `"narrowing":true`。
 - 矩阵的 `columns` 和每行第一格包含行名列。`cell` 为数据行、数据列，从 1 开始，不计标题行和行名列。`caption` 可在矩阵下补充一句判断或口径。
-- 列表的 `icons` 可用 `film`、`target`、`record`、`lens`，一项一个。关系交集指定 `"motif":"overlap"`。创意页用 `motif` 选择 `camera` 或 `aperture`，光圈页附短 `subject`。其他页用 `detail` 或 `compare`，给两组题注和 `trace`，如 `[[0.2,0.7],[0.5,0.55],[0.8,0.25]]`。这是归一化示意折线，实测照片走[原图核验](quality.md)。
+- 列表的 `icons` 可用 `film`、`target`、`record`、`lens`，一项一个。关系交集指定 `"motif":"overlap"`。旧版创意页用 `motif` 选择 `camera` 或 `aperture`，光圈页附短 `subject`。其他页用 `detail` 或 `compare`，给两组题注和 `trace`，如 `[[0.2,0.7],[0.5,0.55],[0.8,0.25]]`。这是归一化示意折线，实测照片走[原图核验](quality.md)。
 - 脚本只新建内页工作稿，拒绝覆盖文件。整稿中可从 `scripts` 导入 `native_diagrams.add_diagram(prs, page)`，在公司起稿副本追加，再按整稿流程处理封面、现有备注和页序。保真编辑保留原件，复用原生对象前核对引用。
 
 ## 没有合适现成画法时
 
-用 [Canvas](../scripts/native_drawing.py) 组合原生图元。参考 [光学分解与同源放大](../scripts/native_illustrations.py) 的实际实现。不要把 27 种构图当作选项上限。
+用 [Canvas](../scripts/native_drawing.py) 组合原生图元。参考 [光学分解与同源放大](../scripts/native_illustrations.py) 的实际实现。内容需要新的轮廓时，先沿真实关系定位关键节点，再决定形体和引注。
 
 1. 以 960 × 540 pt 为基准。标题保留占位符，导语居中线约 y=80，正文左右约 x=41–919，主体避开页脚。先留出两侧文字所需宽度和组高，再由剩余空间确定主轮廓。将图、题注和引线的落点一起重算。
 2. 把主形拆成可修改的业务单元。以方向和遮挡决定前后顺序。曲面用三次贝塞尔和少量渐变表达转折。自由曲线传入起点、直线终点或六个数的控制点与终点。重复线条可用多子路径，独立改色部位分成单独形状。

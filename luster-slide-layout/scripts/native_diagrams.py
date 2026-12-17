@@ -8,14 +8,15 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from lxml import etree as ET
+from native_catalog import BASIC, CATALOG, options
 from native_drawing import (
     BODY,
+    DARK,
     EDGE,
     GLASS,
     INK,
     PALE,
     RED,
-    TEAL,
     WHITE,
     Canvas,
     arc,
@@ -36,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KINDS = {"agenda", "list", "flow", "cycle", "hierarchy", "relation", "matrix", "pyramid", "creative", "other"}
 
 
-def plan(d):
+def legacy_plan(d):
     """Use only stated edges and semantics. Never infer chronology from enumeration."""
     kind = d.get("kind")
     items = d["items"]
@@ -177,7 +178,7 @@ class Diagram(Canvas):
         self.n, self.focus = len(self.items), d.get("focus", 0) - 1
 
     def accent(self, i):
-        return RED if i == self.focus else TEAL
+        return RED if i == self.focus else DARK
 
     def block(self, i, x, y, w, align="l", size=20, body=15, limit=2):
         title, desc = self.items[i]
@@ -200,14 +201,14 @@ class Diagram(Canvas):
         x, y = 227, 298
         n = self.n
         with self.group("章节刻度"):
-            self.dot(x, y, 161, ("F7FBFC", "E2EFF0", "F7FAFA"), angle=120)
+            self.dot(x, y, 161, ("FAFAFA", "EBEBEB", "FAFAFA"), angle=120)
             self.dot(x, y, 134, WHITE, EDGE, 0.6)
-            self.line(arc(x, y, 119, 0, 360), "DCE7E8", 0.6, "内圈")
+            self.line(arc(x, y, 119, 0, 360), "E5E5E5", 0.6, "内圈")
             ticks = []
             for a in range(0, 360, 3):
                 ticks.extend([point(x, y, 139 if a % 15 == 0 else 146, a), point(x, y, 152, a), None])
-            self.line(ticks, "88A9AC", 0.8, "刻度")
-            self.line(arc(x, y, 161, 118, 243), "CCE0E0", 3, "章节范围")
+            self.line(ticks, "A0A0A0", 0.8, "刻度")
+            self.line(arc(x, y, 161, 118, 243), "DCDCDC", 3, "章节范围")
             self.line(arc(x, y, 178, -58, 58), EDGE, 0.9, "章次索引")
             if self.focus >= 0:
                 self.text(x - 88, y - 19, 176, f"{self.focus + 1:02d}", 85, RED, True, "c")
@@ -246,7 +247,7 @@ class Diagram(Canvas):
             co = self.accent(i)
             with self.group(a):
                 if i:
-                    self.line([(x, y - step / 2), (917, y - step / 2)], "CDDDDE", 0.7, "条目分隔")
+                    self.line([(x, y - step / 2), (917, y - step / 2)], "DCDCDC", 0.7, "条目分隔")
                 if route == "wheel":
                     self.text(x, y, 46, f"{i + 1:02d}", 18, co, True)
                     self.block(
@@ -274,9 +275,9 @@ class Diagram(Canvas):
         inner = 0.61 * r
         delta = 360 / n
         with self.group("内圈"):
-            self.dot(x, y, inner - 9, ("E7F1F1", "FFFFFF"), angle=70)
-            self.line(arc(x, y, r + 10, 0, 360), "D6E2E3", 0.7, "外缘")
-            self.line(arc(x, y, inner - 9, 0, 360), "C3D6D6", 0.8, "内缘")
+            self.dot(x, y, inner - 9, ("EBEBEB", "FFFFFF"), angle=70)
+            self.line(arc(x, y, r + 10, 0, 360), "DCDCDC", 0.7, "外缘")
+            self.line(arc(x, y, inner - 9, 0, 360), "D2D2D2", 0.8, "内缘")
             if self.d.get("subject"):
                 self.text(
                     x - inner + 14,
@@ -293,7 +294,7 @@ class Diagram(Canvas):
             a = -90 + i * delta
             b = a + delta
             mid = (a + b) / 2
-            fill = ("F1F7F7", "C4DDDE", "85AFB0") if i % 2 else ("FFFFFF", "DCECED", "A6C7C9")
+            fill = ("F6F6F6", "D2D2D2", "A0A0A0") if i % 2 else ("FFFFFF", "E5E5E5", "BCBCBC")
             with self.group("环节 " + title):
                 band = (
                     arc(x, y, r, a + 1, b - 1)
@@ -333,11 +334,11 @@ class Diagram(Canvas):
                 if j == 0
                 else [(830, y), (130, y)] + arc(130, 293, 61, 90, 270)[1:]
             )
-            self.line(path, "DFEBEC", 23, "返程" if j else "去程")
-            self.line(path, "84A7A8", 1)
+            self.line(path, "E5E5E5", 23, "返程" if j else "去程")
+            self.line(path, "A0A0A0", 1)
             x = 891 if not j else 69
             v = 1 if not j else -1
-            self.poly("方向", [(x - 8, 293 - v * 6), (x, 293 + v * 8), (x + 8, 293 - v * 6)], TEAL)
+            self.poly("方向", [(x - 8, 293 - v * 6), (x, 293 + v * 8), (x + 8, 293 - v * 6)], DARK)
             for k in range(m):
                 i = k if j == 0 else self.n - 1 - k
                 dx = 480 + (k - (m - 1) / 2) * (804 / m)
@@ -365,7 +366,7 @@ class Diagram(Canvas):
                 self.poly(
                     "连续带",
                     upper + ([(end + tip, upper[-1][-1] + 22)] if tip else []) + lower,
-                    ("8BB1B5", "CAE1E2", "E7F2F2") if i % 2 else ("E7F2F2", "B0D0D3", "8BB1B5"),
+                    ("A0A0A0", "DCDCDC", "F1F1F1") if i % 2 else ("F1F1F1", "C8C8C8", "A0A0A0"),
                     None,
                     angle=0,
                 )
@@ -383,8 +384,8 @@ class Diagram(Canvas):
             raise ValueError("展开路径最多八站，长流程需要分段")
         m = ceil(self.n / 2)
         if self.n == 2:
-            self.line([(235, 293), (725, 293)], "C3D8D9", 4, "路径")
-            self.poly("前进", [(483, 284), (498, 293), (483, 302)], TEAL)
+            self.line([(235, 293), (725, 293)], "D2D2D2", 4, "路径")
+            self.poly("前进", [(483, 284), (498, 293), (483, 302)], DARK)
             for i, x in enumerate((235, 725)):
                 self.dot(x, 293, 25, WHITE, self.accent(i), 2)
                 self.text(x - 22, 293, 44, f"{i + 1:02d}", 18, self.accent(i), True, "c")
@@ -393,8 +394,8 @@ class Diagram(Canvas):
         pts = [(151 + 640 * k / (m - 1), 207) for k in range(m)]
         pts.extend((151 + 640 * (m - 1 - k) / (m - 1), 387) for k in range(self.n - m))
         path = [pts[0], pts[m - 1]] + arc(791, 297, 90, -90, 90)[1:] + [pts[-1]]
-        self.line(path, "DEEDEE", 13, "展开路径")
-        self.line(path, TEAL, 1.2)
+        self.line(path, "EBEBEB", 13, "展开路径")
+        self.line(path, DARK, 1.2)
         for i, (x, y) in enumerate(pts):
             direction = 1 if i < m else -1
             with self.group(self.items[i][0]):
@@ -402,10 +403,10 @@ class Diagram(Canvas):
                 self.text(x - 20, y, 40, str(i + 1), 16, self.accent(i), True, "c")
                 self.block(i, x - 98, y - direction * 61, 196, "c", 17, 13, 2)
                 if i + 1 == m:
-                    self.poly("转向", [(875, 293), (887, 293), (881, 303)], TEAL)
+                    self.poly("转向", [(875, 293), (887, 293), (881, 303)], DARK)
                 elif i + 1 < self.n:
                     t = (x + pts[i + 1][0]) / 2
-                    self.poly("下一步", [(t, y - 5), (t + direction * 9, y), (t, y + 5)], TEAL)
+                    self.poly("下一步", [(t, y - 5), (t + direction * 9, y), (t, y + 5)], DARK)
 
     def network(self, route):
         """Place leaves in input order and bind connector endpoints to real nodes."""
@@ -499,7 +500,7 @@ class Diagram(Canvas):
                         (mirror(614), t + 7),
                         (mirror(452), t + 7, mirror(462), y + 9, mirror(327), y + 9),
                     ],
-                    ("E9F3F4", "B8D5D6", "DBE9E9"),
+                    ("F1F1F1", "C8C8C8", "E5E5E5"),
                     angle=30,
                 )
                 self.line(
@@ -521,9 +522,9 @@ class Diagram(Canvas):
                 )
         x = mirror(747)
         with self.group("共用对象"):
-            self.dot(x, 295, 153, ("F6FAFB", "D0E1E3"), angle=125)
+            self.dot(x, 295, 153, ("FAFAFA", "DCDCDC"), angle=125)
             self.dot(x, 295, 131, WHITE, EDGE, 0.8)
-            self.line(arc(x, 295, 143, 154 if incoming else -26, 206 if incoming else 26), TEAL, 3, "接口")
+            self.line(arc(x, 295, 143, 154 if incoming else -26, 206 if incoming else 26), DARK, 3, "接口")
             self.block(center, x - 112, 295, 224, "c", 23, 15, 3)
 
     def levels(self, route):
@@ -548,14 +549,14 @@ class Diagram(Canvas):
                     self.poly(
                         "筛选截面",
                         arc(249, top, r, 180, 0, ry) + arc(249, bot, b, 0, 180, b * 0.115),
-                        ("8EABAE", "C4DCDF", "F6FAFB", "C1DADB", "91B0B2"),
+                        ("A0A0A0", "D2D2D2", "FAFAFA", "D2D2D2", "AFAFAF"),
                         angle=6,
                     )
                     self.shape(
-                        "入口", 249 - r, top - ry, 2 * r, 2 * ry, ("85A9AD", "D9EBEC"), WHITE, 1, 100, True
+                        "入口", 249 - r, top - ry, 2 * r, 2 * ry, ("A0A0A0", "E5E5E5"), WHITE, 1, 100, True
                     )
                     self.line(
-                        arc(249, bot, b, 0, 180, b * 0.115), RED if i == self.focus else TEAL, 1.6, "出口"
+                        arc(249, bot, b, 0, 180, b * 0.115), RED if i == self.focus else DARK, 1.6, "出口"
                     )
                     x = 249 + b * 0.7
                 else:
@@ -563,14 +564,14 @@ class Diagram(Canvas):
                     q = 201 * (i + 1) / n
                     top = y - step / 2 + 3
                     bot = y + step / 2 - 3
-                    co = ("E6F0F0", "B5D1D1") if self.focus != i else ("F8FBFC", "CEE3E4")
+                    co = ("EBEBEB", "C8C8C8") if self.focus != i else ("FAFAFA", "DCDCDC")
                     self.poly(
                         "主面", [(251 - p, top), (251 + p, top), (251 + q, bot), (251 - q, bot)], co, angle=40
                     )
                     self.poly(
                         "折面",
                         [(251 + p * 0.41, top), (251 + p, top), (251 + q, bot), (251 + q * 0.41, bot)],
-                        ("ACC9C9", "7CA4A6"),
+                        ("BCBCBC", "929292"),
                         angle=60,
                     )
                     if self.focus == i:
@@ -592,10 +593,10 @@ class Diagram(Canvas):
 
     def quadrants(self):
         cols = self.d["columns"]
-        self.text(44, 142, 144, cols[0], 16, TEAL, True)
+        self.text(44, 142, 144, cols[0], 16, DARK, True)
         for j in (1, 2):
             self.text(203 + (j - 1) * 340, 142, 330, cols[j], 19, INK, True, "c")
-        self.line([(41, 170), (906, 170), None, (195, 117), (195, 433)], TEAL, 1, "分类轴")
+        self.line([(41, 170), (906, 170), None, (195, 117), (195, 433)], DARK, 1, "分类轴")
         self.line([(542, 123), (542, 435), None, (41, 301), (902, 301)], EDGE, 0.75, "象限")
         for i, row in enumerate(self.items, 1):
             y = 236 + (i - 1) * 130
@@ -615,11 +616,11 @@ class Diagram(Canvas):
         # Exact lens intersection from two equal circles.
         deg = degrees(acos(105 / 181))
         for k, x in enumerate((375, 585)):
-            self.dot(x, 290, 181, ("E5F2F2", "F9FCFC"), EDGE, 0.9, angle=180 * k)
+            self.dot(x, 290, 181, ("EBEBEB", "FAFAFA"), EDGE, 0.9, angle=180 * k)
         self.poly(
             "共有区域",
             arc(375, 290, 181, -deg, deg) + arc(585, 290, 181, 180 - deg, 180 + deg),
-            ("B5D1D3", "E2EEEE"),
+            ("C8C8C8", "EBEBEB"),
             WHITE,
             1.4,
             80,
@@ -672,7 +673,7 @@ class Diagram(Canvas):
             self.poly(
                 "右侧回路" if j else "左侧回路",
                 loop,
-                ("85AAAA", "E2F1F1", "9BBEC0", "EEF6F6", "86A8AA"),
+                ("A0A0A0", "EBEBEB", "AFAFAF", "F6F6F6", "A0A0A0"),
                 angle=48 + j * 90,
             )
             for k in (0, 1):
@@ -683,10 +684,10 @@ class Diagram(Canvas):
                     self.text(x - 19, y, 38, str(k + 1), 16, self.accent(i), True, "c")
                     self.block(i, x - 160, y + (y - 294) * 0.57, 320, "c", 17, 13, 1)
             x, y = pt(347, 0)
-            self.poly("回转方向", [(x - 8, y - 6 * sign), (x + 8, y - 6 * sign), (x, y + 9 * sign)], TEAL)
-            self.text(119 if j == 0 else 599, 294, 242, self.d["loops"][j], 20, TEAL, True, "c")
+            self.poly("回转方向", [(x - 8, y - 6 * sign), (x + 8, y - 6 * sign), (x, y + 9 * sign)], DARK)
+            self.text(119 if j == 0 else 599, 294, 242, self.d["loops"][j], 20, DARK, True, "c")
         with self.group("共同节点"):
-            self.dot(480, 294, 79, WHITE, TEAL, 1.3)
+            self.dot(480, 294, 79, WHITE, DARK, 1.3)
             self.dot(480, 294, 70, PALE)
             self.block(0, 416, 294, 128, "c", 18, 13, 2)
 
@@ -719,13 +720,13 @@ class Diagram(Canvas):
                 chosen = [i, j] == self.d.get("cell")
                 sz = 14 if stages or self.n >= 6 or n > 5 else 16
                 if chosen:
-                    bg = "D5E7E7"
+                    bg = "E5E5E5"
                 elif not i:
-                    bg = ("CCEBEC" if j % 2 else "D5E6F2") if stages else "E8EDEE"
+                    bg = ("E5E5E5" if j % 2 else "E5E5E5") if stages else "EBEBEB"
                 elif not j:
-                    bg = "EFF4F4"
+                    bg = "F1F1F1"
                 else:
-                    bg = "F3F7F7" if i % 2 else "FAFBFB"
+                    bg = "F6F6F6" if i % 2 else "FAFAFA"
                 c.fill.solid()
                 c.fill.fore_color.rgb = RGBColor.from_string(bg)
                 c.margin_left = c.margin_right = Pt(5)
@@ -756,8 +757,50 @@ def new_deck():
     return prs
 
 
+def choices(d):
+    """Legacy geometry is retained for data using its specific evidence schema."""
+    if "layout" in d or "intent" in d:
+        return options(d)
+    kind = d.get("kind")
+    if kind == "flow" and all(k in d for k in ("roles", "symbols", "evidence")) and not d.get("links"):
+        return options(d)
+    if any(x in d for x in ("evidence", "counts", "motif", "pivot", "icons", "stages", "loops")):
+        return [legacy_plan(d)]
+    if kind in ("flow", "hierarchy", "list", "agenda", "cycle", "relation", "pyramid", "matrix"):
+        return options(d)
+    return [legacy_plan(d)]
+
+
+def plan(d):
+    return choices(d)[0]
+
+
 def add_diagram(prs, d):
-    route = plan(d)
+    errors = []
+    for route in choices(d):
+        n = len(prs.slides)
+        try:
+            if route in ("aperture", "camera", "compare", "detail", "overlap") and "motif" not in d:
+                d = dict(d, motif=route)
+            if route == "funnel" and "narrowing" not in d:
+                d = dict(d, narrowing=True)
+            if route in BASIC and legacy_plan(d) != route:
+                spec = CATALOG[route]
+                if spec.kind == "matrix" and route == "table":
+                    pass
+                elif route not in {"index", "itinerary", "wheel", "track", "iris", "ribbon", "dial", "list"}:
+                    raise ValueError("原始关系与版式不匹配")
+            return _draw(prs, d, route)
+        except (KeyError, ValueError) as ex:
+            if len(prs.slides) > n:
+                ids = prs.slides._sldIdLst
+                prs.part.drop_rel(ids[-1].rId)
+                ids.remove(ids[-1])
+            errors.append(f"{route} · {ex}")
+    raise ValueError(" / ".join(errors))
+
+
+def _draw(prs, d, route):
     layout = prs.slide_layouts.get_by_name("标准内容页-带标题")
     if layout is None or (prs.slide_width, prs.slide_height) != (Pt(960), Pt(540)):
         raise ValueError("需要凌云光标准宽屏母版")
@@ -768,9 +811,14 @@ def add_diagram(prs, d):
         c.text(41, 80, 878, d["lead"], 16, BODY)
     if "counts" in d and route != "quadrants":
         raise ValueError("成对计数只适用顺序一致的双分类矩阵")
-    if "stages" in d and route != "table":
+    if "stages" in d and route not in ("table", "stagegrid"):
         raise ValueError("交接轴须与表格匹配")
-    if "evidence" in d or "counts" in d or "stages" in d or route == "hub":
+    slide._element.cSld.set("name", route)
+    if route not in BASIC:
+        from native_compositions import compose
+
+        compose(c, route)
+    elif "evidence" in d or "counts" in d or "stages" in d or route == "hub":
         from native_infographics import detailed
 
         detailed(c, route)
@@ -833,16 +881,57 @@ def save(prs, target):
             out.writestr(part, data)
 
 
+def paginate(page):
+    """Split only independent records. Never cut an edge or silently discard metadata."""
+    if not page.get("paginate"):
+        yield page
+        return
+    kind = page.get("kind")
+    if kind not in ("agenda", "list", "matrix") or set(page) - {
+        "title",
+        "items",
+        "kind",
+        "columns",
+        "lead",
+        "focus",
+        "cell",
+        "paginate",
+        "note",
+    }:
+        raise ValueError("仅可将无附加关系的目录、列表或查阅表分页")
+    n = len(page["items"])
+    if (kind == "matrix") != ("columns" in page) or "cell" in page and kind != "matrix":
+        raise ValueError("核对矩阵与分页字段")
+    if not n or not 0 <= page.get("focus", 0) <= n or not 1 <= page.get("cell", [1])[0] <= n:
+        raise ValueError("核对条数或焦点")
+    total = ceil(n / (8 if kind == "matrix" else 10))
+    for j in range(total):
+        lo, hi = j * n // total, (j + 1) * n // total
+        d = dict(page, items=page["items"][lo:hi])
+        if total > 1:
+            d["title"] += f"  {j + 1}/{total}"
+            d["layout"] = {"agenda": "index", "list": "list", "matrix": "table"}[kind]
+            if "focus" in page:
+                d["focus"] = page["focus"] - lo if lo < page["focus"] <= hi else 0
+            if "cell" in page:
+                r, c = d.pop("cell")
+                if lo < r <= hi:
+                    d["cell"] = [r - lo, c]
+        yield d
+
+
 def build(pages, target):
     if not pages:
         raise ValueError("请提供至少一页内容")
     prs = new_deck()
     for i, page in enumerate(pages, 1):
         try:
-            add_diagram(prs, page)
+            for part in paginate(page):
+                add_diagram(prs, part)
         except (KeyError, ValueError) as ex:
             raise ValueError(f"第 {i} 页 {page.get('title', '')} · {ex}") from ex
     save(prs, target)
+    return [(s._element.cSld.get("name"), s.shapes.title.text) for s in prs.slides]
 
 
 if __name__ == "__main__":
@@ -853,6 +942,5 @@ if __name__ == "__main__":
     if args.output.suffix.lower() != ".pptx" or args.output.exists():
         parser.error("请指定新的 .pptx 文件名，保留原件")
     pages = json.loads(args.source.read_text(encoding="utf-8"))
-    build(pages, args.output)
-    for i, page in enumerate(pages, 1):
-        print(i, plan(page), page["title"])
+    for i, (route, title) in enumerate(build(pages, args.output), 1):
+        print(i, route, title)

@@ -18,7 +18,7 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout -
 
 ## 原生图形生成
 
-可直接描述要表达的内容。助手提取对象、方向和例外，按[十类主图方法](references/native-diagrams.md)选择构图。内置[原生图形生成器](scripts/native_diagrams.py)支持 27 种基础构图，可按交付物、角色、部件剖面、字段和交叉计数深化图文层次。也可以组合自由曲线、渐变、连接符和可编辑文字定制主图。使用公司起稿，直接写入 PPTX，无需 HTML。
+可直接描述要表达的内容。助手提取对象、方向和例外，按[十类主图方法](references/native-diagrams.md)选择构图。内置[原生图形生成器](scripts/native_diagrams.py)支持[十类 120 种构图](references/native-atlas.md)，每类 12 种。默认白底、分层中性灰和品牌红 `#DF0011`。给出内容关系和条目后可自动选版，也可指定构图比较画面。长清单支持分页，可按交付物、角色、部件剖面、字段和交叉计数深化图文层次。也可以组合自由曲线、渐变、连接符和可编辑文字定制主图。使用公司起稿，直接写入 PPTX，无需 HTML。
 
 例如“用同一组节点，先说明一次处理到哪里结束，再说明下一轮用什么作为输入”。单向流程和反馈循环会分别构图。没有返回依据时保留单向路径。
 

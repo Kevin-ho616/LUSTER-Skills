@@ -10,16 +10,16 @@ from pptx.enum.chart import XL_CHART_TYPE
 from pptx.oxml import parse_xml
 from pptx.util import Pt
 
-BLUE, CYAN, SEA = "115976", "0E849C", "177975"
-MID, LIGHT, HAIR = "77B1BF", "EFF6F8", "BAD1DA"
-RIM = ("397B90", "D9F0F5", "FCFEFF", "9FC5CE", "467B91", "BAE1EE")
-TINT = ("F6FCFD", "D8EDF2", "A0CAD3")
-FROST = ("FFFFFF", "EFF7F9", "D8EDF2")
-TURQ = ("57BDCA", "147E9F", "256487")
-MINT = ("9CE0DB", "41B6B0", "188585")
+CARBON, ACCENT, SLATE = "282828", "DF0011", "525252"
+MID, LIGHT, HAIR = "A0A0A0", "F6F6F6", "C8C8C8"
+RIM = ("727272", "EBEBEB", "FFFFFF", "BCBCBC", "727272", "DCDCDC")
+TINT = ("FAFAFA", "E5E5E5", "BCBCBC")
+FROST = ("FFFFFF", "F6F6F6", "E5E5E5")
+GRAPHITE = ("A0A0A0", "525252", "363636")
+SATIN = ("EBEBEB", "BCBCBC", "828282")
 
 
-def ticks(c, x, y, r, start, end, n, major=5, size=9, co=BLUE):
+def ticks(c, x, y, r, start, end, n, major=5, size=9, co=CARBON):
     strokes = []
     for i in range(n + 1):
         a = start + (end - start) * i / n
@@ -35,7 +35,7 @@ def corners(c, x, y, w, h, arm=7, col=RED, width=1.7):
     c.line(marks, col, width, "取景角")
 
 
-def icon(c, key, x, y, r=16, co=BLUE, accent=CYAN):
+def icon(c, key, x, y, r=16, co=CARBON, accent=ACCENT):
     """Small semantic line art with consistent optical weight, in a 32×32 design grid."""
     k = r / 16
 
@@ -160,17 +160,17 @@ def info(c, i, x, y, w):
     tw = max(44, length(term) * 12 + 15)
     c.text(x, y, tw, term, 12, BODY)
     c.line([(x + tw - 6, y - 6), (x + tw - 6, y + 6)], MID, 0.9, "字段")
-    c.text(x + tw + 4, y, w - tw - 4, value, 13, BLUE, True)
+    c.text(x + tw + 4, y, w - tw - 4, value, 13, CARBON, True)
 
 
 def title_color(c, i):
-    return RED if i == c.focus else BLUE
+    return RED if i == c.focus else CARBON
 
 
 def hub(c, x, y, r, key):
     """Metallic rim and a single line pictogram."""
     c.dot(x, y, r + 3, RIM, WHITE, 1, angle=55)
-    c.dot(x, y, r, WHITE, BLUE, 0.65)
+    c.dot(x, y, r, WHITE, CARBON, 0.65)
     c.dot(x, y, r - 3, FROST, WHITE, 0.75)
     icon(c, key, x, y, r * 0.62)
 
@@ -179,7 +179,7 @@ def dial(c):
     x, y = 224, 298
     m = c.n
     with c.group("章节导航 · 分段索引盘"):
-        c.dot(x, y, 180, ("F5FAFC", "DBEEF2"), angle=60)
+        c.dot(x, y, 180, ("FAFAFA", "EBEBEB"), angle=60)
         c.dot(x, y, 166, WHITE, HAIR, 0.8)
         ticks(c, x, y, 176, -90, 270, 120, 5, 8)
         for j in range(m):
@@ -188,29 +188,29 @@ def dial(c):
             c.poly(
                 "章节分区",
                 arc(x, y, 162, a, b) + arc(x, y, 128, b, a),
-                TURQ if v else TINT,
+                RED if v else TINT,
                 WHITE,
                 0.7,
                 (a + b) / 2 + 65,
             )
             u, t = point(x, y, 145, (a + b) / 2)
-            c.text(u - 23, t, 46, f"{j + 1:02d}", 15, WHITE if v else BLUE, True, "c")
+            c.text(u - 23, t, 46, f"{j + 1:02d}", 15, WHITE if v else CARBON, True, "c")
             if v:
                 c.line(arc(x, y, 164, a, b), RED, 3, "当前章节")
         c.dot(x, y, 124, RIM, WHITE, 0.8, angle=37)
-        c.dot(x, y, 118, WHITE, BLUE, 0.8)
+        c.dot(x, y, 118, WHITE, CARBON, 0.8)
         for j in range(10):
             a = j * 36
             c.poly(
                 "内圈折面",
                 arc(x, y, 115, a, a + 36) + [point(x, y, 91, a + 63), point(x, y, 91, a + 27)],
-                ("87B8C5", "EEF6F7"),
+                ("AFAFAF", "F6F6F6"),
                 WHITE,
                 0.9,
                 a + 30,
             )
         c.dot(x, y, 91, WHITE, WHITE, 1.5)
-        c.text(x - 75, y - 54, 150, "当前章节", 13, BLUE, True, "c")
+        c.text(x - 75, y - 54, 150, "当前章节", 13, CARBON, True, "c")
         c.text(x - 81, y - 5, 162, f"{c.focus + 1:02d}", 73, INK, True, "c")
         c.line([(x - 13, y + 33), (x + 13, y + 33)], RED, 2.5)
         c.text(x - 85, y + 56, 170, c.items[c.focus][0], 18, INK, True, "c")
@@ -229,7 +229,7 @@ def dial(c):
                         (918, t + step * 0.44),
                         (459, t + step * 0.44),
                     ],
-                    ("D2E9EE", "F4F9FA", "FFFFFF"),
+                    ("E5E5E5", "F6F6F6", "FFFFFF"),
                 )
             if i < m - 1:
                 c.line([(467, t + step / 2), (917, t + step / 2)], HAIR, 0.8)
@@ -237,20 +237,20 @@ def dial(c):
             icon(c, c.d["symbols"][i], 541, t, 17, co)
             c.text(580, t - 14, 193, a, 19, RED if i == c.focus else INK, True)
             c.text(580, t + 15, 339, b, 14, BODY)
-            c.text(770, t - 13, 147, "   ".join(c.d["evidence"][i]), 12, BLUE, True, "r")
+            c.text(770, t - 13, 147, "   ".join(c.d["evidence"][i]), 12, CARBON, True, "r")
 
 
 def loop(c):
     x, y = 480, 300
     with c.group("复用对象"):
-        c.dot(x, y, 182, ("FFFFFF", "D8E8ED"), HAIR, 0.55)
-        ticks(c, x, y, 180, 0, 360, 144, 6, 8, BLUE)
+        c.dot(x, y, 182, ("FFFFFF", "E5E5E5"), HAIR, 0.55)
+        ticks(c, x, y, 180, 0, 360, 144, 6, 8, CARBON)
         c.dot(x, y, 168, WHITE)
         c.dot(x, y, 108, RIM, WHITE, 1, angle=37)
-        c.dot(x, y, 101, WHITE, BLUE, 0.75)
+        c.dot(x, y, 101, WHITE, CARBON, 0.75)
         c.dot(x, y, 92, FROST, HAIR, 0.7, angle=60)
         if c.d.get("center_symbol"):
-            icon(c, c.d["center_symbol"], x, y - 25, 27, BLUE, CYAN)
+            icon(c, c.d["center_symbol"], x, y - 25, 27, CARBON, ACCENT)
         c.text(x - 79, y + 22 if c.d.get("center_symbol") else y, 158, c.d["subject"], 21, INK, True, "c", 2)
     for j in range(4):
         a = -90 + 90 * j
@@ -259,8 +259,8 @@ def loop(c):
         dx, dy = point(x, y, 139, angle)
         with c.group("环节 · " + c.items[j][0]):
             for dy0, fill in (
-                (5, ("81A8B7", "A6C1CD")),
-                (0, (TURQ, MINT, ("398DAB", "1B648D", "184F70"), ("A6DDEA", "52B6CE", "147C9A"))[j]),
+                (5, ("A0A0A0", "BCBCBC")),
+                (0, (GRAPHITE, SATIN, ("727272", "525252", "444444"), ("EBEBEB", "D2D2D2", "929292"))[j]),
             ):
                 arrow = (
                     arc(x, y + dy0, 165, a + 1, b - 1)
@@ -269,8 +269,8 @@ def loop(c):
                     + [point(x, y + dy0, 138, a + 12)]
                 )
                 c.poly("顺时针递交", arrow, fill, WHITE, 1.1, angle + 45)
-            c.line(arc(x, y, 159, a + 11, b - 9), "DBF2F7", 0.65)
-            c.line(arc(x, y, 117, a + 12, b - 10), "C4E2E9", 0.6)
+            c.line(arc(x, y, 159, a + 11, b - 9), "EBEBEB", 0.65)
+            c.line(arc(x, y, 117, a + 12, b - 10), "DCDCDC", 0.6)
             if j == c.focus:
                 c.line(arc(x, y, 168, a + 4, b - 4), RED, 3)
             hub(c, dx, dy, 27, c.d["symbols"][j])
@@ -303,7 +303,7 @@ def conveyor(c):
         c.poly(
             "交接轴",
             [(42, 174), (897, 174), (918, 182), (897, 190), (42, 190)],
-            ("EFF6F9", "BEDFE8", "C5E7E6"),
+            ("F6F6F6", "D2D2D2", "DCDCDC"),
         )
         c.line([(42, 182), (897, 182)], MID, 0.9)
     for i, (a, b) in enumerate(c.items):
@@ -313,10 +313,10 @@ def conveyor(c):
         with c.group("交付 · " + a):
             if i:
                 c.line([(x, 233), (x, 408)], HAIR, 0.75, "交接边界")
-            c.text(x, 125, w, c.d["roles"][i], 14, BLUE, True, "c")
+            c.text(x, 125, w, c.d["roles"][i], 14, CARBON, True, "c")
             hub(c, cx, 182, 31, c.d["symbols"][i])
             end = x + w - 2
-            g = (TURQ, MINT, TURQ, MINT, TURQ)[i]
+            g = RED if i == c.focus else GRAPHITE
             c.poly(
                 "阶段折带",
                 [(x, 237), (end - 14, 237), (end, 261), (end - 14, 285), (x, 285), (x + 14 if i else x, 261)],
@@ -338,10 +338,10 @@ def conveyor(c):
             c.poly(
                 "交接文件",
                 [(x + 4, 401), (end - 15, 401), (end - 2, 414), (end - 2, 473), (x + 4, 473)],
-                ("F4F9FB", "DFEEF1"),
+                ("F6F6F6", "EBEBEB"),
                 angle=76,
             )
-            c.poly("折角", [(end - 15, 401), (end - 15, 414), (end - 2, 414)], "94C4CE")
+            c.poly("折角", [(end - 15, 401), (end - 15, 414), (end - 2, 414)], "BCBCBC")
             c.text(x + 7, 419, w - 14, label, 12, BODY, False, "c")
             c.text(x + 7, 450, w - 14, record, 16, co, True, "c")
 
@@ -367,7 +367,7 @@ def channel(c):
                         (mirror(392), t + 8),
                         (mirror(329), t + 8, mirror(315), yy + 13, mirror(250), yy + 13),
                     ],
-                    ("B6E4F2", "538EAF", "C6E1EB") if incoming else ("C4E7E1", "66BCB6", "D9F6F1"),
+                    ("DCDCDC", "828282", "DCDCDC") if incoming else ("DCDCDC", "A0A0A0", "EBEBEB"),
                     angle=0,
                 )
                 c.line([(mirror(250), yy), (mirror(315), yy, mirror(329), t, mirror(392), t)], WHITE, 0.85)
@@ -391,17 +391,17 @@ def channel(c):
                     168,
                     field + "   " + val,
                     12,
-                    BLUE,
+                    CARBON,
                     True,
                     "r" if incoming else "l",
                 )
     with c.group(c.items[pivot][0]):
-        c.dot(x, y, 115, ("DCF2F8", "91C5D5", "C0EAE9"), WHITE, 1)
-        c.dot(x, y, 105, WHITE, BLUE, 0.8)
+        c.dot(x, y, 115, ("EBEBEB", "BCBCBC", "DCDCDC"), WHITE, 1)
+        c.dot(x, y, 105, WHITE, CARBON, 0.8)
         for j in (0, 180):
-            c.line(arc(x, y, 109, j - 58, j + 58), SEA if j == 0 else BLUE, 4)
+            c.line(arc(x, y, 109, j - 58, j + 58), SLATE if j == 0 else CARBON, 4)
         for idx in (2, 1, 0):
-            cylinder(c, x, 232 + idx * 13, 36, 12, 8, ("20759B", "81D5E0", "3886A0", "0D5974"))
+            cylinder(c, x, 232 + idx * 13, 36, 12, 8, ("626262", "BCBCBC", "727272", "444444"))
             c.dot(x - 22, 246 + idx * 13, 1.7, WHITE)
         c.text(x - 88, y + 3, 176, c.items[pivot][0], 20, INK, True, "c")
         c.text(x - 93, y + 31, 186, c.items[pivot][1], 14, BODY, False, "c")
@@ -423,7 +423,7 @@ def proportion(c, x, y, data, labels):
         hole[0].set("val", "79")
     for i, pt in enumerate(chart.series[0].points):
         pt.format.fill.solid()
-        pt.format.fill.fore_color.rgb = RGBColor.from_string(CYAN if i < 2 else "C6E0E7")
+        pt.format.fill.fore_color.rgb = RGBColor.from_string(ACCENT if i < 2 else "DCDCDC")
         pt.format.line.fill.background()
     chart._chartSpace.xpath("./c:txPr")[0].addprevious(
         parse_xml(
@@ -447,15 +447,17 @@ def paired_counts(c):
     discord = data[0][1] + data[1][0]
     with c.group("判定维度"):
         for j, col in enumerate(c.d["columns"]):
-            c.text((41, 164, 392)[j], 139, 117 if j == 0 else 216, col, 15, BLUE if not j else INK, True, "c")
-        c.line([(41, 165), (609, 165)], BLUE, 1.3)
+            c.text(
+                (41, 164, 392)[j], 139, 117 if j == 0 else 216, col, 15, CARBON if not j else INK, True, "c"
+            )
+        c.line([(41, 165), (609, 165)], CARBON, 1.3)
         for i, row in enumerate(c.items):
             yy = 235 + 139 * i
             c.text(40, yy, 117, row[0], 15, INK, True, "c")
             for j, label in enumerate(row[1:]):
                 x = 164 + 228 * j
                 chosen = c.d.get("cell") == [i + 1, j + 1]
-                col = RED if chosen else BLUE if j == i else SEA
+                col = RED if chosen else CARBON if j == i else SLATE
                 with c.group(row[0] + " · " + label):
                     c.shape(
                         "一致" if j == i else "分歧",
@@ -463,7 +465,7 @@ def paired_counts(c):
                         yy - 65,
                         220,
                         130,
-                        ("DBEEF5", "B9DDE7") if i == j else ("F7FAFB", "E6F1F2"),
+                        ("EBEBEB", "D2D2D2") if i == j else ("FAFAFA", "EBEBEB"),
                         angle=75,
                     )
                     if chosen:
@@ -474,9 +476,9 @@ def paired_counts(c):
                     if data[i][j]:
                         c.shape("占所有样本的份额", x + 18, yy + 46, 178 * data[i][j] / n, 4, col)
                     if i == j:
-                        icon(c, "check", x + 185, yy - 31, 13, BLUE, CYAN)
+                        icon(c, "check", x + 185, yy - 31, 13, CARBON, ACCENT)
                     else:
-                        icon(c, "search", x + 185, yy - 31, 13, col, SEA)
+                        icon(c, "search", x + 185, yy - 31, 13, col, SLATE)
     x, y = 778, 231
     with c.group("分歧占比 · 由四格合计"):
         c.dot(x, y, 112, FROST)
@@ -485,14 +487,14 @@ def paired_counts(c):
     order = [(0, 1), (1, 0), (0, 0), (1, 1)]
     proportion(c, x, y, [data[i][j] for i, j in order], [c.items[i][j + 1] for i, j in order])
     with c.group("分歧率与合计"):
-        c.text(x - 81, y - 25, 162, "分歧占比", 13, BLUE, True, "c")
+        c.text(x - 81, y - 25, 162, "分歧占比", 13, CARBON, True, "c")
         c.text(x - 81, y + 4, 162, f"{discord / n:.1%}", 29, INK, True, "c")
         c.text(x - 81, y + 33, 162, f"{discord} / {n}", 13, BODY, True, "c")
         for i, (term, val) in enumerate((("结论一致", n - discord), ("需要复核", discord))):
             yy = 378 + 38 * i
-            c.dot(675, yy, 5, "C6E0E7" if not i else CYAN)
+            c.dot(675, yy, 5, "DCDCDC" if not i else ACCENT)
             c.text(693, yy, 129, term, 15, INK, True)
-            c.text(807, yy, 76, str(val), 20, BLUE if not i else SEA, True, "r")
+            c.text(807, yy, 76, str(val), 20, CARBON if not i else SLATE, True, "r")
         c.line([(668, 397), (893, 397)], HAIR, 0.7)
     if c.d.get("caption"):
         c.text(42, 476, 875, c.d["caption"], 14, BODY, True)
@@ -504,7 +506,7 @@ def evidence_rows(c, i, y, base=478):
     with c.group(a + " · 依据"):
         if i:
             c.line([(base, y - 46), (916, y - 46)], HAIR, 0.7)
-        icon(c, c.d["symbols"][i], base + 20, y - 9, 19, col, CYAN)
+        icon(c, c.d["symbols"][i], base + 20, y - 9, 19, col, ACCENT)
         c.text(base + 63, y - 23, 844 - base, a, 19, INK, True)
         c.text(base + 63, y + 5, 855 - base, b, 14, BODY)
         info(c, i, base + 63, y + 30, 855 - base)
@@ -521,38 +523,38 @@ def plane(c, x, y, w, h, j, mark):
     c.poly(
         "玻璃截面",
         face[1:] + [(a, b + 8) for a, b in reversed(face[1:])],
-        ("5195AF", "D3F1F2", "297592"),
+        ("828282", "EBEBEB", "626262"),
         angle=10,
     )
-    c.poly("底板", face, ("B5DFE8", "F9FCFD", "A4CDD8"), MID, 0.7, 20)
+    c.poly("底板", face, ("D2D2D2", "FAFAFA", "C8C8C8"), MID, 0.7, 20)
     c.line([face[1], face[2], face[3]], RED if mark else WHITE, 1.9)
-    col = RED if mark else BLUE
+    col = RED if mark else CARBON
     if j == "record":
         for k in range(2, -1, -1):
             dy = k * 0.055
             c.poly(
                 "记录",
                 plate(0.12 + dy, 0.23 - dy, 0.71 + dy, 0.93 - dy),
-                WHITE if not k else "95C9DB",
-                BLUE,
+                WHITE if not k else "BCBCBC",
+                CARBON,
                 0.65,
             )
         for t in range(4):
             c.line(
                 [p(0.19, 0.37 + 0.11 * t), p(0.61 if t < 3 else 0.4, 0.37 + 0.11 * t)],
-                MID if t else BLUE,
+                MID if t else CARBON,
                 1.5,
             )
         a, b = p(0.67, 0.64)
-        c.shape("核准章", a - 32, b - 13, 64, 26, TURQ, WHITE, 1, 20, True)
+        c.shape("核准章", a - 32, b - 13, 64, 26, GRAPHITE, WHITE, 1, 20, True)
         c.line([(a - 14, b), (a - 5, b + 6), (a + 11, b - 5)], WHITE, 2.4)
     elif j in ("target", "image"):
         c.poly(
-            "画幅", plate(0.11, 0.11, 0.89, 0.89), ("5498B1", "C6F3F4", "6CABB9", "337C98"), WHITE, 0.9, 16
+            "画幅", plate(0.11, 0.11, 0.89, 0.89), ("828282", "E5E5E5", "A0A0A0", "727272"), WHITE, 0.9, 16
         )
         for t in range(1, 11):
             v = 0.11 + t * 0.07
-            c.line([p(0.13, v), p(0.87, v)], "BDE2E6", 0.48)
+            c.line([p(0.13, v), p(0.87, v)], "DCDCDC", 0.48)
         c.line(
             [
                 p(*uv)
@@ -576,22 +578,22 @@ def plane(c, x, y, w, h, j, mark):
     elif j == "settings":
         for a in range(3):
             u = 0.2 + 0.22 * a
-            c.poly("采集模块", plate(u, 0.17, u + 0.17, 0.83), ("E3F7F9", "79ADB9"), WHITE, 0.7, 30)
-            c.line([p(u + 0.08, 0.27), p(u + 0.08, 0.73)], BLUE, 2)
+            c.poly("采集模块", plate(u, 0.17, u + 0.17, 0.83), ("F1F1F1", "A0A0A0"), WHITE, 0.7, 30)
+            c.line([p(u + 0.08, 0.27), p(u + 0.08, 0.73)], CARBON, 2)
             b, d = p(u + 0.08, [0.35, 0.5, 0.68][a])
-            c.shape("调节位置", b - 12, d - 4, 24, 9, TURQ, WHITE, 1, 0, True)
+            c.shape("调节位置", b - 12, d - 4, 24, 9, GRAPHITE, WHITE, 1, 0, True)
     else:
         u, v = p(0.5, 0.5)
         icon(c, j, u, v, h * 0.6)
     for u, v in ((0.07, 0.94), (0.94, 0.07)):
         a, b = p(u, v)
-        c.shape("层间基准孔", a - 4, b - 1.5, 8, 3, BLUE, WHITE, 0.55, 0, True)
+        c.shape("层间基准孔", a - 4, b - 1.5, 8, 3, CARBON, WHITE, 0.55, 0, True)
 
 
 def strata(c, route):
     x = 231 if route == "layers" else 480
     if route == "pyramid":
-        c.shape("棱锥投影", 279, 437, 402, 59, ("FFFFFF0", "86B7C745", "FFFFFF0"), oval=True)
+        c.shape("棱锥投影", 279, 437, 402, 59, ("FFFFFF0", "AFAFAF45", "FFFFFF0"), oval=True)
     for i in reversed(range(c.n)):
         y = 297 + (i - (c.n - 1) / 2) * 94
         with c.group("证据层 · " + c.items[i][0]):
@@ -619,22 +621,22 @@ def strata(c, route):
 
                 p, q = diamond(a, top), diamond(b, bot)
                 if a:
-                    c.poly("上表面", p, ("CAEFF2", "EAF5F6", "83BDC8"), WHITE, 0.7, 8)
+                    c.poly("上表面", p, ("E5E5E5", "F1F1F1", "AFAFAF"), WHITE, 0.7, 8)
                 c.poly(
                     "受光面",
                     [p[0], p[3], q[3], q[0]],
                     (
-                        MINT,
-                        ("96D8DE", "6ABBC8", "3294AC"),
-                        ("BFE0E9", "83BDCC", "478BA9"),
-                        ("E4F4F7", "BCDCE7", "80AFBE"),
+                        SATIN,
+                        ("C8C8C8", "A0A0A0", "828282"),
+                        ("DCDCDC", "AFAFAF", "828282"),
+                        ("F1F1F1", "D2D2D2", "A0A0A0"),
                     )[i],
                     WHITE,
                     0.8,
                     30,
                 )
-                c.poly("背光面", [p[3], p[2], q[2], q[3]], ("6FACBD", "225C80", "318AA1"), WHITE, 0.8, 28)
-                c.line([q[0], q[3], q[2]], RED if i == c.focus else BLUE, 1.3)
+                c.poly("背光面", [p[3], p[2], q[2], q[3]], ("A0A0A0", "525252", "727272"), WHITE, 0.8, 28)
+                c.line([q[0], q[3], q[2]], RED if i == c.focus else CARBON, 1.3)
                 if i:
                     hatch = []
                     for k in range(1, 12):
@@ -643,8 +645,10 @@ def strata(c, route):
                             (u * (1 - t) + v * t, o * (1 - t) + s * t)
                             for (u, o), (v, s) in ((p[3], p[2]), (q[3], q[2]))
                         ] + [None]
-                    c.line(hatch, "89B9C9", 0.45, "棱面")
-                    c.text(x - 50 - 0.41 * a, y, 90, f"{i + 1:02d}", 22, BLUE if i > 1 else WHITE, True, "c")
+                    c.line(hatch, "AFAFAF", 0.45, "棱面")
+                    c.text(
+                        x - 50 - 0.41 * a, y, 90, f"{i + 1:02d}", 22, CARBON if i > 1 else WHITE, True, "c"
+                    )
                 else:
                     c.text(x - 30, y + 13, 46, "01", 14, WHITE, True, "c")
                 right = i % 2 == 0
@@ -656,7 +660,7 @@ def strata(c, route):
                 c.line([(start, y), (anchor + (-36 if right else 36), y), (anchor, top + 2)], co, 1)
                 c.dot(start, y, 4, co, WHITE, 1.15)
                 c.dot(anchor, top + 2, 3, co)
-                icon(c, c.d["symbols"][i], left + 15, top, 16, co, CYAN)
+                icon(c, c.d["symbols"][i], left + 15, top, 16, co, ACCENT)
                 c.text(left + 45, top, 174, c.items[i][0], 20, INK, True)
                 c.text(left, top + 45, 221, c.items[i][1], 14, BODY, limit=2)
                 c.line([(left, top + 75), (left + 220, top + 75)], HAIR, 0.8)
@@ -686,50 +690,50 @@ def microscope(c):
             c.dot(*pts[j], 3, RED, WHITE, 0.75)
 
     with c.group("完整视野 · 取景位置"):
-        c.shape("薄膜", 47, 143, 418, 231, ("79A9B9", "EDF8FA", "98C0CD", "DCEDF2", "78A3BA"), MID, 0.8, 35)
+        c.shape("薄膜", 47, 143, 418, 231, ("A0A0A0", "F6F6F6", "BCBCBC", "EBEBEB", "A0A0A0"), MID, 0.8, 35)
         grain = []
         for i in range(1, 44):
             yy0 = 144 + i * 5.17
             grain.extend([(49, yy0), (465, yy0), None])
-        c.line(grain, "DBEEF3", 0.45, "材料纹理")
+        c.line(grain, "EBEBEB", 0.45, "材料纹理")
         for a, b in ((47, 144), (47, 365)):
-            c.shape("留边", a, b, 418, 8, ("36778C", "8FC6CE", "428CA3"))
+            c.shape("留边", a, b, 418, 8, ("626262", "BCBCBC", "727272"))
         for j in range(42):
             t = 48 + 10 * j
-            c.line([(t, 143), (t, 135 if j % 5 == 0 else 139)], BLUE, 0.65)
+            c.line([(t, 143), (t, 135 if j % 5 == 0 else 139)], CARBON, 0.65)
         corners(c, x, y, 88, 88, 12, RED, 2.2)
         c.shape("取景框", x - 44, y - 44, 88, 88, None, RED, 0.75)
         draw_trace(x, y, 88)
         c.line(
             [(x + 44, y - 44), (475, y - 44), (609, 149), None, (x + 44, y + 44), (475, y + 44), (609, 365)],
-            BLUE,
+            CARBON,
             1,
         )
         for j in (-1, 1):
-            c.dot(475, y + 44 * j, 3, BLUE, WHITE, 0.8)
+            c.dot(475, y + 44 * j, 3, CARBON, WHITE, 0.8)
     with c.group("局部放大 · 同源轮廓"):
-        c.dot(xx, yy, 151, RIM, BLUE, 0.8)
+        c.dot(xx, yy, 151, RIM, CARBON, 0.8)
         c.dot(xx, yy, 144, WHITE, MID, 0.8)
         ticks(c, xx, yy, 142, 0, 360, 120, 5, 9)
-        c.dot(xx, yy, 129, TURQ, BLUE, 1)
-        c.dot(xx, yy, 122, ("95C2D0", "E0F1F4", "B3D6D9"), WHITE, 1)
+        c.dot(xx, yy, 129, GRAPHITE, CARBON, 1)
+        c.dot(xx, yy, 122, ("BCBCBC", "EBEBEB", "C8C8C8"), WHITE, 1)
         grain = []
         for t in range(-110, 111, 12):
             l = sqrt(121**2 - t * t)
             grain.extend([(xx - l, yy + t), (xx + l, yy + t), None])
-        c.line(grain, "E6F5F7", 0.9, "同向纹理")
+        c.line(grain, "F1F1F1", 0.9, "同向纹理")
         draw_trace(xx, yy, 150)
         for j, side in ((0, -1), (-1, 1)):
             u, v = trace[j]
             px, py = xx + 150 * (u - 0.5), yy + 150 * (v - 0.5)
-            c.line([(px, py), (px, py - side * 23), (px + side * 14, py - side * 23)], BLUE, 1)
-            c.text(px + side * 24 - 17, py - side * 23, 34, ["A", "B"][j], 14, BLUE, True, "c")
+            c.line([(px, py), (px, py - side * 23), (px + side * 14, py - side * 23)], CARBON, 1)
+            c.text(px + side * 24 - 17, py - side * 23, 34, ["A", "B"][j], 14, CARBON, True, "c")
         c.line(arc(xx, yy, 125, 216, 268), RED, 2.6)
     for i, u in enumerate((254, 720)):
         with c.group(c.items[i][0]):
             c.text(u - 183, 422, 366, c.items[i][0], 19, INK, True, "c")
             c.text(u - 193, 448, 386, c.items[i][1], 14, BODY, False, "c")
-            c.text(u - 205, 477, 410, "   ".join(c.d["evidence"][i]), 13, BLUE, True, "c")
+            c.text(u - 205, 477, 410, "   ".join(c.d["evidence"][i]), 13, CARBON, True, "c")
 
 
 def optic_sections(c):
@@ -740,8 +744,8 @@ def optic_sections(c):
         col = title_color(c, j)
         with c.group(a + " · 局部结构"):
             c.dot(x, y, 54, RIM, WHITE, 1)
-            c.dot(x, y, 50, WHITE, BLUE, 0.7)
-            c.dot(x, y, 45, ("D5EBF2", "E6F6F9"), MID, 0.6)
+            c.dot(x, y, 50, WHITE, CARBON, 0.7)
+            c.dot(x, y, 45, ("E5E5E5", "F1F1F1"), MID, 0.6)
             if j == 0:
                 for row in range(-3, 4):
                     for k in range(-3, 4):
@@ -753,7 +757,7 @@ def optic_sections(c):
                             y + 11 * row - 4.8,
                             9.6,
                             9.6,
-                            TURQ if (k + row) % 2 else MINT,
+                            GRAPHITE if (k + row) % 2 else SATIN,
                             angle=55,
                         )
                 corners(c, x, y, 36, 36, 6, WHITE, 1.2)
@@ -766,13 +770,15 @@ def optic_sections(c):
                             (x - 15, y + h - 10, x + 15, y + h - 10, x + 29, y + h),
                             (x + 10, y + h + 8, x - 10, y + h + 8, x - 29, y + h),
                         ],
-                        TURQ,
-                        BLUE,
+                        GRAPHITE,
+                        CARBON,
                         0.8,
                         45,
                     )
                 c.line(
-                    [(x - 24, y + 29), (x + 17, y - 31), None, (x + 24, y + 29), (x - 17, y - 31)], CYAN, 0.8
+                    [(x - 24, y + 29), (x + 17, y - 31), None, (x + 24, y + 29), (x - 17, y - 31)],
+                    ACCENT,
+                    0.8,
                 )
             else:
                 for t in range(-35, 36, 7):
@@ -787,7 +793,7 @@ def optic_sections(c):
             u, v = [(402, 147), (388, 271), (416, 410)][j]
             c.line([(x + 54, y), (238, y), (269, v), (u, v)], col, 0.95)
             c.dot(u, v, 3.3, col, WHITE, 0.8)
-            c.text(184, y - 17, 116, ["感光单元", "镜片截面", "表面纹理"][j], 13, BLUE, True)
+            c.text(184, y - 17, 116, ["感光单元", "镜片截面", "表面纹理"][j], 13, CARBON, True)
             if j:
                 c.line([(686, y - 67), (916, y - 67)], HAIR, 0.8)
             c.text(687, y - 36, 42, f"{3 - j:02d}", 19, col, True)
@@ -816,26 +822,26 @@ def objects(c):
             if key == "film":
                 c.line(
                     [(x - 28, y - 26), (x - 8, y - 28), (x + 6, y - 27), (x + 15, y - 31), (x + 27, y - 32)],
-                    BLUE,
+                    CARBON,
                     1.45,
                 )
                 for dx in (-76, 76):
-                    c.line([(x + dx, y - 21), (x + dx, y + 23)], CYAN, 1.15)
+                    c.line([(x + dx, y - 21), (x + dx, y + 23)], ACCENT, 1.15)
                 for dx in (-54, 54):
-                    c.dot(x + dx, y - 28, 2.3, BLUE)
+                    c.dot(x + dx, y - 28, 2.3, CARBON)
             elif key == "target":
                 ticks(c, x, y, 65, 0, 360, 64, 4, 9)
                 for a in range(0, 360, 90):
-                    c.line(arc(x, y, 69, a + 8, a + 82), BLUE if a % 180 else SEA, 3.2)
+                    c.line(arc(x, y, 69, a + 8, a + 82), CARBON if a % 180 else SLATE, 3.2)
                 c.line(arc(x, y, 33, 298, 350), RED, 2.0)
                 c.line([(x + 2, y - 2), (x + 23, y - 22), (x + 44, y - 22)], RED, 1.2)
                 c.dot(x + 23, y - 22, 3, WHITE, RED, 1.5)
             elif key == "record":
-                c.shape("夹板", x - 33, y - 63, 48, 14, TURQ, BLUE, 0.7, angle=60)
-                c.shape("夹扣", x - 22, y - 69, 26, 9, RIM, BLUE, 0.65, angle=90)
+                c.shape("夹板", x - 33, y - 63, 48, 14, GRAPHITE, CARBON, 0.7, angle=60)
+                c.shape("夹扣", x - 22, y - 69, 26, 9, RIM, CARBON, 0.65, angle=90)
                 for k in range(4):
-                    c.dot(x - 44, y - 30 + 17 * k, 2.4, SEA)
-                c.line(arc(x + 30, y + 42, 30, 210, 467), BLUE, 2.6)
+                    c.dot(x - 44, y - 30 + 17 * k, 2.4, SLATE)
+                c.line(arc(x + 30, y + 42, 30, 210, 467), CARBON, 2.6)
                 c.line(
                     [
                         (x - 33, y + 52),
@@ -845,7 +851,7 @@ def objects(c):
                         (x - 17, y + 50),
                         (x - 8, y + 47),
                     ],
-                    CYAN,
+                    ACCENT,
                     1.2,
                 )
 
@@ -856,7 +862,7 @@ def objects(c):
             c.text(x - step / 2 + 10, 348, step - 20, a, 20, INK, True, "c")
             c.text(x - step / 2 + 10, 392, step - 20, b, 15, BODY, False, "c", 2)
             c.line([(x - step * 0.33, 431), (x + step * 0.33, 431)], HAIR, 0.85)
-            c.text(x - step / 2 + 5, 459, step - 10, field + "   " + value, 14, BLUE, True, "c")
+            c.text(x - step / 2 + 5, 459, step - 10, field + "   " + value, 14, CARBON, True, "c")
 
 
 def detailed(c, route):
@@ -905,7 +911,7 @@ def detailed(c, route):
 def shared_cycles(c):
     for j in range(2):
         sign = 1 if j else -1
-        color = BLUE if j == 0 else SEA
+        color = CARBON if j == 0 else SLATE
 
         def pt(u, v, sign=sign):
             return 480 + sign * u, 298 + sign * v
@@ -928,7 +934,7 @@ def shared_cycles(c):
                         ]
                     )
 
-                fill = TURQ if j == 0 else MINT
+                fill = GRAPHITE if j == 0 else SATIN
                 c.poly(
                     "去程" if direction == -1 else "回程",
                     half(direction),
@@ -943,7 +949,7 @@ def shared_cycles(c):
                             (309, direction * 97, 362, direction * 59, 362, 0),
                         ]
                     ),
-                    "F5FBFC",
+                    "FAFAFA",
                     0.85,
                 )
             c.poly("回转", path([(349, -8), (362, 0), (375, -8), (362, 12)]), WHITE)
@@ -972,13 +978,13 @@ def shared_cycles(c):
                         "c",
                     )
     with c.group("共享对象 · " + c.items[0][0]):
-        c.dot(480, 298, 101, ("DBF1F3", "B6D7E4"), WHITE, 1)
+        c.dot(480, 298, 101, ("EBEBEB", "D2D2D2"), WHITE, 1)
         ticks(c, 480, 298, 96, 0, 360, 96, 4, 7)
-        c.dot(480, 298, 85, WHITE, BLUE, 0.8)
+        c.dot(480, 298, 85, WHITE, CARBON, 0.8)
         icon(c, c.d["symbols"][0], 480, 258, 18)
         c.text(406, 293, 148, c.items[0][0], 18, title_color(c, 0), True, "c")
         c.text(410, 320, 140, c.items[0][1], 12, BODY, False, "c")
-        c.text(411, 347, 138, "  ".join(c.d["evidence"][0]), 12, BLUE, True, "c")
+        c.text(411, 347, 138, "  ".join(c.d["evidence"][0]), 12, CARBON, True, "c")
 
 
 def handoff(c):
@@ -988,15 +994,15 @@ def handoff(c):
         raise ValueError("阶段查阅适合 2–5 个阶段，每阶段提供一项图标和交付物，说明行数 2–5")
     width = 713 / n
     with c.group("交接物"):
-        c.text(42, 166, 144, c.d["subject"], 17, BLUE, True)
-        c.line([(42, 188), (158, 188)], CYAN, 1.3)
+        c.text(42, 166, 144, c.d["subject"], 17, CARBON, True)
+        c.line([(42, 188), (158, 188)], ACCENT, 1.3)
         c.line([(206 + width / 2, 143), (919 - width / 2, 143)], MID, 1.6)
         for i, (symbol, desc) in enumerate(c.d["stages"]):
             x = 206 + width * (0.5 + i)
             with c.group(desc):
                 if i:
                     u = x - width / 2
-                    c.poly("交接", [(u - 5, 136), (u + 6, 143), (u - 5, 150)], CYAN)
+                    c.poly("交接", [(u - 5, 136), (u + 6, 143), (u - 5, 150)], ACCENT)
                 hub(c, x, 143, 23, symbol)
-                c.text(x - width * 0.5 + 4, 190, width - 8, desc, 14, BLUE, True, "c")
+                c.text(x - width * 0.5 + 4, 190, width - 8, desc, 14, CARBON, True, "c")
     c.matrix(stages=True)

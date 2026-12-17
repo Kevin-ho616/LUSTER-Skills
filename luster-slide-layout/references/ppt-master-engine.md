@@ -33,7 +33,7 @@
 | 资源类别 | 路径（相对于 `ppt-master/`） | 用法说明（结合凌云光规范） |
 | --- | --- | --- |
 | **凌云光原生模板** | `templates/decks/luster`<br>`templates/brands/luster` | 引擎定义 `LUSTER Cover` 与 `LUSTER Content` 两个页面家族。原生起稿为一个母版下的封面、标准内页两种版式。含像素坐标（1280×720 对应 33.87×19.05 cm）及公司真实建筑与字标素材。 |
-| **5 套矢量 SVG 图标库** | `templates/icons/`<br>(`tabler-outline`、`tabler-filled`、`phosphor-duotone`、`chunk-filled`、`simple-icons`) | **凌云光首选 `tabler-outline`**（线性 配 `#466A6D` 青灰），同一套稿件只选一种主图标库；品牌生态标识用 `simple-icons`。同步工具：`scripts/icon_sync.py`。读 `templates/icons/README.md`。 |
+| **5 套矢量 SVG 图标库** | `templates/icons/`<br>(`tabler-outline`、`tabler-filled`、`phosphor-duotone`、`chunk-filled`、`simple-icons`) | **凌云光首选 `tabler-outline`**（线性 配 `#555555` 深灰），同一套稿件只选一种主图标库；品牌生态标识用 `simple-icons`。同步工具：`scripts/icon_sync.py`。读 `templates/icons/README.md`。 |
 | **图表模板与词汇表** | `templates/charts/`<br>`templates/charts/chart-vocabulary.md` | 涵盖折线、柱图、堆积柱、瀑布桥图、面积、雷达、散点、桑基、热力图、漏斗、仪表盘等；先读 `chart-vocabulary.md`，用 `scripts/visualization_recall.py` 检索。 |
 | **表格模板与词汇表** | `templates/tables/`<br>`templates/tables/table-vocabulary.md` | 涵盖规格对比表、能力矩阵、分级表、指标表、评分矩阵（Harvey Balls）、记录表；先读 `table-vocabulary.md`。 |
 | **14 套高阶风格参考** | `templates/styles/`<br>`references/visual-styles/_index.md` | 凌云光场景最契合：`mbb-consulting`、`consulting-decision`、`solution-proposal`、`technical-deepdive`、`operating-review`、`product-launch`、`incident-postmortem`。注意：风格仅指导构图与信息组织，配色与页眉页脚服从凌云光品牌真值。 |

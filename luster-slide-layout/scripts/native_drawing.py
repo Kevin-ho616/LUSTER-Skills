@@ -12,10 +12,10 @@ from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
-INK, BODY, TEAL, RED = "17272B", "42575A", "396569", "DF0011"
-EDGE, PALE, WHITE = "A6BEBE", "EFF5F5", "FFFFFF"
-GLASS = ("F7FBFB", "D4E7E8", "B4D1D2")
-STEEL = ("ACC6C7", "F7FAFA", "D6E6E7", "8FADAF")
+INK, BODY, DARK, RED = "1C1C1C", "525252", "393939", "DF0011"
+EDGE, PALE, WHITE = "BCBCBC", "F1F1F1", "FFFFFF"
+GLASS = ("FAFAFA", "E5E5E5", "C8C8C8")
+STEEL = ("BCBCBC", "FAFAFA", "E5E5E5", "A0A0A0")
 
 
 def sub(node, tag, **attrs):
@@ -223,7 +223,7 @@ class Canvas:
         s.name = start.name + " → " + end.name if arrow else start.name + " / " + end.name
         s.begin_connect(start, 3)
         s.end_connect(end, 1)
-        s.line.color.rgb = RGBColor.from_string(TEAL)
+        s.line.color.rgb = RGBColor.from_string(DARK)
         s.line.width = Pt(1.3)
         if arrow:
             sub(s.line._get_or_add_ln(), "tailEnd", type="triangle", w="med", len="med")

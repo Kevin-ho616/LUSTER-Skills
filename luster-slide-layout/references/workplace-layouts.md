@@ -32,7 +32,7 @@
 ### 标题、分区与配色
 
 1. 使用[公司母版](layouts.md)。标准内页继承含股票代码 688400 的双行标识，宽 3.77 厘米。单行主标题下导语紧随主题，主体与定位框、箭头成组移动。标题按实际宽度试排，长标题留出标识净空。
-2. 按[浅色视觉规范](visual-system.md)用白底和浅灰、浅青灰分区。优先用留白、层级和细线分组。表头为浅灰底配深灰粗体。说明区可用浅底，禁止大面积深色色块。
+2. 按[浅色视觉规范](visual-system.md)用白底和中性浅灰分区。优先用留白、层级和细线分组。表头为浅灰底配深灰粗体。说明区可用浅底，禁止大面积深色色块。
 3. 品牌红固定 `#DF0011`，用于文字、细线、小图标或小色标。柱形填色保持浅色，分类和状态用文字、符号及颜色共同说明。参见[配色规范](layout-color.md)与[实页索引](layout-index.md)。
 
 ---
@@ -54,7 +54,7 @@
 | **D. 数据与结果** | **11** 大数字主结果 + 口径边界 | 单一已核实结果放大配定义与样本口径，目标/测算放入独立分区 | `layout-color-examples.pptx` P04 / `scenario-examples.pptx` P13 |
 | | **12** 左图右洞察（65:35 Chart + Callout） | 原生可编辑折线/柱图（0 起轴）+ 竖细线 + 拐点归因与前提 | `scenario-examples.pptx` P08 / `dense-content-examples.pptx` P04 |
 | | **13** 同尺度小多图（Small Multiples） | 4 条以上曲线拆为共享 Y 轴刻度的 2×2 迷你图，每图只高亮自身系列 | 原生多图并排构建 |
-| | **14** 瀑布图 / 桥图拆解（Waterfall Bridge） | 原生堆积柱图（完全透明基座 + 正向浅蓝 + 扣减浅橙 + 净值浅红）+ 右侧主驱动与敏感性 | `workplace-extension-examples.pptx` **P05** |
+| | **14** 瀑布图 / 桥图拆解（Waterfall Bridge） | 原生堆积柱图（完全透明基座 + 正向浅灰 + 扣减品牌红标注 + 首尾中灰）+ 右侧主驱动与敏感性 | `workplace-extension-examples.pptx` **P05** |
 | | **15** 高密度规格查表 | 浅灰表头配深灰粗体 + 浅灰行头 + 斑马纹，单位入行头，公共条件置表下 | `scenario-examples.pptx` P07 / `dense-content-examples.pptx` P01 |
 | **E. 视觉实证** | **16** 产品主图 + 部件引线标注 | 卖点用细引线直指对应部件或型号，保持原图比例 | `scenario-examples.pptx` P04 |
 | | **17** 全景 + 定位选框 + 同源局部 | 全景上用可编辑红框按精确像素比例标出局部位置，写明标定状态 | `scenario-examples.pptx` P05 / `dense-content-examples.pptx` P03 |
