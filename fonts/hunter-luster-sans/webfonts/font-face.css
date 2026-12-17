@@ -1,6 +1,7 @@
 @font-face {
   font-family: "HunterLusterSans";
-  src: url("HunterLusterSans-Bold.woff2") format("woff2");
+  src: url("HunterLusterSans-Bold.woff2?v=0.111") format("woff2"),
+       url("HunterLusterSans-Bold.woff?v=0.111") format("woff");
   font-weight: 800;
   font-style: normal;
   font-display: swap;

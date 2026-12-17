@@ -1,10 +1,12 @@
 # 凌云追光锐黑体 · Hunter Luster Sans
 
-**Bold 0.110 · 设计评审版**　适合英文短标题、产品型号和关键数字。只有一个字重，**不含汉字**。
+**Bold 0.111 · 设计评审版**　适合英文短标题、产品型号和关键数字。只有一个字重，**不含汉字**。
 
-[宣传片](#宣传片) · [28 张海报](#展示海报) · [快速上手](#快速上手) · [下载字体包（ZIP）](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/HunterLusterSans-Bold-0.110.zip) · [单独下载 TTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.ttf) · [单独下载 OTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.otf) · [使用范围](#署名与使用范围)
+[宣传片](#宣传片) · [28 张海报](#展示海报) · [快速上手](#快速上手) · [下载字体包（ZIP）](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/HunterLusterSans-Bold-0.111.zip) · [单独下载 TTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.ttf) · [单独下载 OTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.otf) · [使用范围](#署名与使用范围)
 
-![凌云追光锐黑体的实际网页字样，包含 LUSTER、Machine Vision 和等宽数字 0123456789](specimen.png)
+![凌云追光锐黑体 0.110 的网页字样，包含 LUSTER、Machine Vision 和等宽数字 0123456789](specimen.png)
+
+**0.111 排版修订**　校正了 `R` 的平脚和 `a e s` 的圆弧高度，调整了字母边距、词间空格及 `TA`、`To`、`We` 等组合。数字保持等宽。字样图、宣传片和海报沿用 0.110，最新排版效果可用下载包里的 `preview.html` 试看。
 
 从 `LUSTER` 六个参考字母出发，这一版保留了 `E` 中横根部的切角、`R` 的斜腿和 `S` 的斜切收笔，并扩展出小写字母、数字和符号。试排时可以比较全大写的 `LUSTER` 和大小写混排的 `Machine Vision`，看哪一种更适合当前标题的长度。
 
@@ -25,7 +27,7 @@
 
 [应用设计](#应用设计) · [户外广告](#户外广告) · [字形结构](#字形结构) · [字体艺术](#字体艺术)
 
-这 28 张海报为本次新作，点击任一缩略图可查看 **1800 × 2400** 的原图。展示文字取自 Hunter Luster Sans Bold 0.110 的实际字形。部分摄影场景由 AI 生成，文字按画面透视另行排版。品牌、活动和产品参数均为概念示例。
+点击任一海报缩略图可查看 **1800 × 2400** 的原图。展示文字取自 Hunter Luster Sans Bold 0.110 的实际字形。部分摄影场景由 AI 生成，文字按画面透视另行排版。品牌、活动和产品参数均为概念示例。
 
 ### 应用设计
 
@@ -88,6 +90,8 @@
 
 **安装后**　重新打开排版软件，搜索 `凌云追光锐黑体` 或 `Hunter Luster Sans`，选择“粗体 / Bold”。输入 `LUSTER  Aa  LX-820  0123456789` 核对。无需再点一次加粗。
 
+**从 0.110 升级**　两版沿用同一字体名。请先备份旧稿，避免同时启用同名字体。更新后核对 `Version 0.111`，复查原有标题的换行和文本框宽度。需要还原旧稿时，可下载 [0.110 旧版字体包](HunterLusterSans-Bold-0.110.zip)。
+
 安装仓库里的排版技能不会自动安装字体。给同事交付可编辑文件时，在对方电脑上核对字体版本、标题换行和数字位置。文件的嵌入标记为“预览和打印”，不要依赖内嵌字体继续编辑。
 
 ## 应用场景
@@ -112,7 +116,7 @@
 将 [webfonts](webfonts/) 放在 HTML 文件旁边。以下片段可直接用于本地试排，完整页面见 [preview.html](preview.html)。
 
 ```html
-<link rel="stylesheet" href="./webfonts/font-face.css">
+<link rel="stylesheet" href="./webfonts/font-face.css?v=0.111">
 <style>
   .model {
     font-family: "HunterLusterSans", sans-serif;
@@ -120,6 +124,7 @@
     font-weight: 800;
     font-style: normal;
     font-kerning: normal;
+    font-feature-settings: "calt" 1;
     font-synthesis: none;
     line-height: 1.1;
   }
@@ -128,21 +133,17 @@
 ```
 
 - 桌面字体名有空格，随附 CSS 的别名 `HunterLusterSans` 没有空格。样式名虽然是 Bold，文件里的字重值为 `800`。
-- [font-face.css](webfonts/font-face.css) 默认加载 [WOFF2](webfonts/HunterLusterSans-Bold.woff2)。若需兼容 WOFF，在同一条 `@font-face` 规则中将 `src` 替换为下方两行。相对路径从 CSS 文件所在目录算起。
+- [font-face.css](webfonts/font-face.css) 优先加载 [WOFF2](webfonts/HunterLusterSans-Bold.woff2)，同时提供 [WOFF](webfonts/HunterLusterSans-Bold.woff) 备用。更新网页时请一起替换 CSS 与字体文件。
 
-```css
-src: url("HunterLusterSans-Bold.woff2") format("woff2"),
-     url("HunterLusterSans-Bold.woff") format("woff");
-```
-
-如果英文字样与上图不一致，先检查浏览器开发者工具中字体文件是否加载成功，再核对 CSS 别名和字重。中文显示为其他字体属于正常回退。
+如果网页没有显示这套字体，先检查浏览器开发者工具中字体文件是否加载成功，再核对 CSS 别名和字重。中文显示为其他字体属于正常回退。
 
 ## 字符与版本
 
 - **116 个 Unicode 码点**。包括可打印 ASCII 全部 95 个字符（U+0020 至 U+007E，含空格）、不换行空格（U+00A0）及下列 20 个符号。
 - **字符边界**。不含汉字、全角中文标点、重音字母及希腊字母。比如 `×`、`±`、`°` 可直接用，`μ`、`µ` 和 `℃` 需搭配其他字体。技术文档应保留正确的单位符号。
-- **数字与字距**。0–9 每个数字的占位均为 0.62 em，字母采用比例字宽。字体包含 OpenType 字偶调整（`kern`），可用 `AV`、`To` 对照。
-- **文件标识**。版本 `0.110`，PostScript 名 `HunterLusterSans-Bold`。桌面端为 TTF 和 CFF OTF，网页端为 WOFF2 和 [WOFF](webfonts/HunterLusterSans-Bold.woff)。
+- **数字与字距**。0–9 每个数字的占位均为 0.62 em，字母采用比例字宽。字体包含 OpenType 字偶调整（`kern`），可用 `AVATAR To We` 对照。
+- **标点对齐**。启用上下文替换（`calt`）后，`09:41` 的冒号和 `LX-820` 的连字符会对齐数字中心，`e-mail` 的连字符会对齐小写字身中心。试排时把额外字间距设为 0，先用字体自带的字偶调整。
+- **文件标识**。版本 `0.111`，PostScript 名 `HunterLusterSans-Bold`。桌面端为 TTF 和 CFF OTF，网页端为 WOFF2 和 [WOFF](webfonts/HunterLusterSans-Bold.woff)。
 
 ```text
 £ ¥ © ® ° ± · × ÷ – — ‘ ’ “ ” • … € ™ −
