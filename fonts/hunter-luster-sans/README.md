@@ -2,7 +2,7 @@
 
 **Bold 0.110 · 设计评审版**　适合英文短标题、产品型号和关键数字。只有一个字重，**不含汉字**。
 
-[下载字体包（ZIP）](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/HunterLusterSans-Bold-0.110.zip) · [单独下载 TTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.ttf) · [单独下载 OTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.otf) · [使用范围](#署名与使用范围)
+[宣传片](#宣传片) · [28 张海报](#展示海报) · [快速上手](#快速上手) · [下载字体包（ZIP）](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/HunterLusterSans-Bold-0.110.zip) · [单独下载 TTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.ttf) · [单独下载 OTF](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/desktop/HunterLusterSans-Bold.otf) · [使用范围](#署名与使用范围)
 
 ![凌云追光锐黑体的实际网页字样，包含 LUSTER、Machine Vision 和等宽数字 0123456789](specimen.png)
 
@@ -12,14 +12,66 @@
 
 ## 宣传片
 
-点击动图打开带声音的 MP4 原片。两版均为 1920 × 1080、60 帧/秒，预览动图各截取了四段画面。
+两支原片均为 1920 × 1080、60 帧/秒。下方动图各选取四个片段，点击动图即可下载带声音的完整 MP4。
 
-| [▶ 快节奏版 · 约 70 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-fast.mp4) | [▶ 动态展示版 · 约 75 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-full.mp4) |
+| [快剪版 · 约 70 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-fast.mp4) | [展示版 · 约 75 秒](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-full.mp4) |
 | :--- | :--- |
 | [![车载仪表、展馆广告与航站楼的应用片段](showcase/films/fast.webp)](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-fast.mp4) | [![R 的切角、产品包装、杂志与腕表界面片段](showcase/films/full.webp)](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/showcase/films/hunter-luster-sans-full.mp4) |
 | 看车速从两位数跳到三位数，再对照航班信息里的等宽数字。 | 看字母 R 的斜腿如何成形，再看同一套字在包装和杂志上的大小变化。 |
 
-若浏览器直接下载视频，可用本地播放器打开。[查看两支原片](showcase/films/)
+若直链访问较慢，可在仓库中[查看视频文件](showcase/films/)。
+
+## 展示海报
+
+[应用设计](#应用设计) · [户外广告](#户外广告) · [字形结构](#字形结构) · [字体艺术](#字体艺术)
+
+这 28 张海报为本次新作，点击任一缩略图可查看 **1800 × 2400** 的原图。展示文字取自 Hunter Luster Sans Bold 0.110 的实际字形。部分摄影场景由 AI 生成，文字按画面透视另行排版。品牌、活动和产品参数均为概念示例。
+
+### 应用设计
+
+同一款粗体，放在《Sprint》封面上要一眼看清刊名，放在航班屏上则要让人迅速找到时间和登机口。可以对照第一排的英文标题与第二排的数字。
+
+| 跑步杂志 | 镜头广告 | 咖啡包装 |
+| :---: | :---: | :---: |
+| [![跑步杂志 · Sprint](showcase/thumbs/08-sprint.webp)](showcase/posters/08-sprint.jpg) | [![光学镜头广告 · Aperture](showcase/thumbs/09-aperture.webp)](showcase/posters/09-aperture.jpg) | [![咖啡包装 · Crema](showcase/thumbs/10-espresso.webp)](showcase/posters/10-espresso.jpg) |
+| **车载仪表** | **号码布** | **航班屏** |
+| [![车载仪表 · Track mode](showcase/thumbs/11-racing.webp)](showcase/posters/11-racing.jpg) | [![比赛号码布 · Run 0281](showcase/thumbs/15-marathon.webp)](showcase/posters/15-marathon.jpg) | [![航班显示屏 · Departures](showcase/thumbs/13-departures.webp)](showcase/posters/13-departures.jpg) |
+| **黑胶唱片** | **建筑年刊** | **月历** |
+| [![黑胶唱片 · Pulse](showcase/thumbs/12-waveform.webp)](showcase/posters/12-waveform.jpg) | [![建筑年刊 · Form / Space](showcase/thumbs/14-museum.webp)](showcase/posters/14-museum.jpg) | [![月历 · May 2027](showcase/thumbs/16-calendar.webp)](showcase/posters/16-calendar.jpg) |
+
+### 户外广告
+
+展馆竖幅把 LIGHT 和 SHOW 拆成两行。地铁灯箱给站台号和箭头留出更宽的空间。街头海报则把 TYPE CITY 分在两张纸上，隔着一条接缝也能连起来读。
+
+| 展馆外墙 | 地铁灯箱 | 街头双联 |
+| :---: | :---: | :---: |
+| [![美术馆外墙 · Light Show](showcase/thumbs/17-facade.webp)](showcase/posters/17-facade.jpg) | [![地铁灯箱 · Transit 02](showcase/thumbs/18-metro.webp)](showcase/posters/18-metro.jpg) | [![街头双联海报 · Type City](showcase/thumbs/19-street.webp)](showcase/posters/19-street.jpg) |
+| **公园立牌** | **夜景广告** | **跑道围墙** |
+| [![公园立牌 · Open Air](showcase/thumbs/20-totem.webp)](showcase/posters/20-totem.jpg) | [![夜间电子广告 · After Dark](showcase/thumbs/21-billboard.webp)](showcase/posters/21-billboard.jpg) | [![跑道围墙 · Run 400](showcase/thumbs/22-track.webp)](showcase/posters/22-track.jpg) |
+
+### 字形结构
+
+看 R 的斜腿和 E 的中横如何收笔，再放大 S 的曲线。数字 0 到 9 的占位相同，黑色笔画的实际宽度各不相同。字距海报用相同字号对比了打开和关闭字偶调整后的 AV 与 To。
+
+| 切角 | 字表 | 字高 | 节点 |
+| :---: | :---: | :---: | :---: |
+| [![红色切角 · R](showcase/thumbs/01-red-cut.webp)](showcase/posters/01-red-cut.jpg) | [![大小写字表 · A–Z / a–z](showcase/thumbs/02-alphabet.webp)](showcase/posters/02-alphabet.jpg) | [![基线与字高 · Hpx](showcase/thumbs/03-alignment.webp)](showcase/posters/03-alignment.jpg) | [![曲线与控制点 · S](showcase/thumbs/04-nodes.webp)](showcase/posters/04-nodes.jpg) |
+
+| 等宽数字 | 字偶调整 | 标点与符号 |
+| :---: | :---: | :---: |
+| [![等宽数字 · 0123456789](showcase/thumbs/05-tabular.webp)](showcase/posters/05-tabular.jpg) | [![字偶调整 · AV / To](showcase/thumbs/06-kerning.webp)](showcase/posters/06-kerning.jpg) | [![标点与符号 · &](showcase/thumbs/07-punctuation.webp)](showcase/posters/07-punctuation.jpg) |
+
+### 字体艺术
+
+同一个字母 R 旋转排列成环，S 的三层色版错开叠印，小写 g 的轮廓沿斜向延伸。画面中的描边、投影和叠色均为海报效果，字体仍只有 Bold 一个字重。
+
+| 环形排字 | 叠印回声 | 彩色分光 |
+| :---: | :---: | :---: |
+| [![环形排字 · Orbit](showcase/thumbs/23-orbit.webp)](showcase/posters/23-orbit.jpg) | [![叠印回声 · Echo](showcase/thumbs/24-echo.webp)](showcase/posters/24-echo.jpg) | [![彩色分光 · Spectrum](showcase/thumbs/25-spectrum.webp)](showcase/posters/25-spectrum.jpg) |
+| **轮廓流线** | **字形纵深** | **图形节奏** |
+| [![轮廓流线 · Flow](showcase/thumbs/26-flow.webp)](showcase/posters/26-flow.jpg) | [![字形纵深 · Depth](showcase/thumbs/27-depth.webp)](showcase/posters/27-depth.jpg) | [![图形节奏 · Signal](showcase/thumbs/28-signal.webp)](showcase/posters/28-signal.jpg) |
+
+[全部海报原图](showcase/posters/) · [回看宣传片](#宣传片) · [安装与使用](#快速上手)
 
 ## 快速上手
 
