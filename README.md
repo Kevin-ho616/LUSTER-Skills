@@ -9,6 +9,14 @@
 | [LUSTER Slide Layout](luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](luster-slide-layout/references/layout-index.md) · [技能说明](luster-slide-layout/SKILL.md) |
 | [产品手册分层排版](product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](product-manual-layout/SKILL.md) |
 
+## 字体资源
+
+[**凌云追光锐黑体 · Hunter Luster Sans**](fonts/hunter-luster-sans/)　Bold 0.110 · 设计评审版
+
+适合试排演示封面的英文标题、产品手册的型号和图表里的关键数字。含英文字母、数字及常用符号，不含汉字。桌面字体需单独安装，使用前请查看授权说明。
+
+[查看字样、用法与许可说明](fonts/hunter-luster-sans/) · [下载独立字体包（ZIP）](https://raw.githubusercontent.com/Kevin-ho616/LUSTER-Skills/main/fonts/hunter-luster-sans/HunterLusterSans-Bold-0.110.zip)
+
 ## 安装到 Codex
 
 准备好 Node.js、npx 和 Git 后，按需运行对应的安装命令。
