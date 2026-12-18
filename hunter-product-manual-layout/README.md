@@ -1,4 +1,4 @@
-# 产品手册分层排版
+# Hunter 产品手册分层排版
 
 [技能入口](SKILL.md) · [排版与校样规则](references/typography-and-layout-rules.md) · [InDesign 与 Illustrator 实务](references/indesign-layout-and-illustrator-transfer.md)
 
@@ -7,14 +7,14 @@
 ## 安装到 Codex
 
 ```bash
-npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill product-manual-layout --agent codex -g -y
+npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-product-manual-layout --agent codex -g -y
 ```
 
 ## 调用示例
 
-> 用 $product-manual-layout 梳理这份产品手册的标题层级和正文归属，先给结构草图，确认后再排版。
+> 用 $hunter-product-manual-layout 梳理这份产品手册的标题层级和正文归属，先给结构草图，确认后再排版。
 
-> 用 $product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页，按左装订展示完整对页。
+> 用 $hunter-product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页，按左装订展示完整对页。
 
 ## 制作与校样
 

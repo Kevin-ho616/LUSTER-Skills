@@ -7,7 +7,7 @@
 | 技能 | 适用场景 | 快速入口 |
 | --- | --- | --- |
 | [LUSTER Slide Layout](luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](luster-slide-layout/references/layout-index.md) · [技能说明](luster-slide-layout/SKILL.md) |
-| [产品手册分层排版](product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](product-manual-layout/SKILL.md) |
+| [Hunter 产品手册分层排版](hunter-product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](hunter-product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](hunter-product-manual-layout/SKILL.md) |
 
 ## 字体资源
 
@@ -37,13 +37,13 @@
 npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout --agent codex -g -y
 ```
 
-**产品手册分层排版**
+**Hunter 产品手册分层排版**
 
 ```bash
-npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill product-manual-layout --agent codex -g -y
+npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-product-manual-layout --agent codex -g -y
 ```
 
-如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册技能时，将 `luster-slide-layout` 换成 `product-manual-layout`。
+如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册技能时，将 `luster-slide-layout` 换成 `hunter-product-manual-layout`。
 
 ```bash
 npx -y skills@latest add . --skill luster-slide-layout --agent codex -g -y
@@ -53,7 +53,7 @@ npx -y skills@latest add . --skill luster-slide-layout --agent codex -g -y
 
 > 用 $luster-slide-layout 找一张能对比五种设备配置的样页，告诉我样册名称和页码。
 
-> 用 $product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页。
+> 用 $hunter-product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页。
 
 浏览演示文稿版式可以直接打开[样页索引](luster-slide-layout/references/layout-index.md)。制作或编辑 PPTX 前，请按[引擎配置](luster-slide-layout/README.md#引擎配置)准备 Python 环境。
 
