@@ -5,13 +5,17 @@ description: 设计或精修产品手册、操作手册、宣传册和产品目�
 
 # Hunter 产品手册分层排版
 
-## 每次调用前先检查 GitHub 更新
+## 每次调用前先自动检查并拉取 GitHub 更新
 
-每次调用先查询 [LUSTER Skills 中本技能的最新提交](https://api.github.com/repos/Kevin-ho616/LUSTER-Skills/commits?sha=main&path=hunter-product-manual-layout&per_page=1)。只跟踪 `main` 分支的 `hunter-product-manual-layout/`。将最新提交号与本技能安装目录下的 `.luster-sync-base` 比较，相同就直接继续。其他目录的改动不触发更新。
+在读取业务资料、评估或排版前，先运行随包附带的[更新脚本](scripts/sync_github.py)。同一会话再次调用也要检查。将 `SKILL_DIR` 设为当前 `SKILL.md` 所在的真实目录。
 
-- 首次使用若没有本地基准，先核对该提交的技能文件。内容一致时将提交号写入 `.luster-sync-base`。若有差异，先备份、查明来源并保留本地修改，不能直接覆盖或假定已经同步。
-- 有新提交时，先备份本地技能，以已记录的提交为基准，在临时目录合并本技能的全部变更，保留本地修改和本规则。校验入口、引用和配套文件后再写回，回读无误才将 `.luster-sync-base` 更新为本次核对的提交。立即重读新版入口及所需参考文件，再执行本次任务。此次重读不重复触发检查。
-- 无法联网或无权限时，说明未能完成检查或更新，沿用本地可用版。遇到版本分叉、合并冲突或校验失败时，保留或恢复原版并说明原因。以上情况均不推进同步基准，下次调用重新检查。
+```sh
+python3 -B "${SKILL_DIR}/scripts/sync_github.py"
+```
+
+- 每次调用只检查一次。若本次已由管理器完成同一目录的检查和同步，直接使用其结果。仅跟踪 [LUSTER Skills 中本技能的提交](https://api.github.com/repos/Kevin-ho616/LUSTER-Skills/commits?sha=main&path=hunter-product-manual-layout&per_page=1)，与安装目录内的 `.luster-sync-base` 比较。相同则直接继续。
+- 首次核对安装文件。发现新版时，自动下载本技能的变化、核验内容、备份被替换的文件，保留不冲突的本地修改。写入和回读成功后才记录新版本。立即从磁盘重读新版 `SKILL.md` 和本次需要的资源，再执行原任务。重读不重复触发检查。
+- 网络或权限受限时，在授权范围内重试。离线、首次无法确认版本、分叉、冲突或校验失败时，保留原文件和原版本记录，说明原因，下次调用再查。仅在本地版本完整可用时继续。普通使用者只拉取，不向 GitHub 回传。
 
 ## 目标与边界
 
