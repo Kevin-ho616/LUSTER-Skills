@@ -3,7 +3,7 @@ name: hunter-product-manual-layout
 description: 设计或精修产品手册、操作手册、宣传册和产品目录，保留原稿内容，按装订对页建立紧凑版面与统一文字、表格、图形样式；支持原生 InDesign INDD／IDML、Illustrator AI 与 PDF 交付，按需生成视觉素材，也支持仅规划方案。
 ---
 
-# Hunter 产品手册分层排版
+# Hunter Product Manual · 产品手册分层排版
 
 ## 每次调用前先自动检查并拉取 GitHub 更新
 

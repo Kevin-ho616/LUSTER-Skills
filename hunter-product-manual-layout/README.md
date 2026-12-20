@@ -1,4 +1,4 @@
-# Hunter 产品手册分层排版
+# Hunter Product Manual · 产品手册分层排版
 
 [技能入口](SKILL.md) · [排版与校样规则](references/typography-and-layout-rules.md) · [InDesign 与 Illustrator 实务](references/indesign-layout-and-illustrator-transfer.md)
 
