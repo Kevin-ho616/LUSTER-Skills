@@ -2,6 +2,10 @@
 
 把工业检测设备或自动化装备的三维装配渲染为产品宣传图。根据零件名称、装配层级、材质槽和几何特征，区分喷涂钣金、铝型材、玻璃、光学件、导轨、气动和电控部件。保留原始模型、功能色、铭牌及已有的复杂材质。
 
+## 在 Cinema 4D 中使用
+
+已有本地包时，解压并保留 `scripts` 目录。在 C4D 中打开设备，运行 `scripts/render_c4d.py`，选择输出位置和预览尺寸。详见 [Cinema 4D 操作指南](references/cinema4d.md)。原生 C4D 工程无需安装 Blender。新摄影棚使用标准渲染器，暂不生成 Redshift 或 Octane 节点。
+
 ## 安装到 Codex
 
 准备好 Node.js、npx 和 Git，在终端运行以下命令。
@@ -14,7 +18,8 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 | 本地依赖 | 用途 |
 | --- | --- |
-| Blender 5.x，含 Cycles 和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL 并渲染 |
+| Cinema 4D，已用 2023.2.2 桌面版验证 | 读取 C4D、FBX、OBJ、STL，生成可编辑 C4D 工程和静帧 |
+| Blender 5.x，含 Cycles 和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL 并渲染，或将 BLEND 转为 FBX |
 | Python 3，建议 3.9 或以上 | 检查技能更新，仅使用标准库 |
 | FreeCAD 自带的 Python 环境（可选） | 将 STEP/STP 转为带零件标签的 OBJ |
 
@@ -26,6 +31,8 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 > 用 $hunter-luster-render 给这台检测设备制作一张产品宣传图。保留机身标识和安全色，让白色钣金、铝框和观察窗有清晰的明暗层次。
 
+> 用 $hunter-luster-render 在 C4D 里给这台设备分配材质，保留铭牌，检查白漆曝光，交付可编辑的 C4D 工程和主图。
+
 > 用 $hunter-luster-render 保持上次的构图，压低顶盖高光，保留工作腔内导轨和夹具的反射。
 
 独立设备先出预览，再对照[材质参考](references/materials.md)核对匹配和曝光。已有摄影棚的工程应先区分设备和布景，避免叠加灯光。STEP 转换可能损失面色和部分实例关系。仅有编号或网格已合并时，请对照零件表核实推测的材质。
@@ -33,11 +40,11 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 ## 输出
 
 - `render.png` 为主图。默认新机位输出 3600 × 2400 的 16 位 PNG，沿用原机位时保留原画幅。
-- `studio.blend` 保留可编辑的相机、灯光、模型和材质。
+- `studio.blend` 或 `studio.c4d` 保留可编辑的相机、灯光、模型和材质。
 - `parts.json` 记录零件、材质槽、匹配依据和待复核项。手工指定材质时，另保留项目的 `overrides.json`。
 
 ## 更新与离线使用
 
-每次调用前，客户端按照 [SKILL.md](SKILL.md) 运行 [更新脚本](scripts/sync_github.py)。脚本匿名读取仓库 `main` 分支中本技能目录的最新提交，无需 GitHub 账号或额外管理器。首次核对一致后在本地保存 `.luster-sync-base`。更新前校验文件，将需要改写的旧文件备份至 `~/.codex/skill-backups/hunter-luster-render/`。
+通过技能客户端调用时，客户端按照 [SKILL.md](SKILL.md) 运行 [更新脚本](scripts/sync_github.py)。脚本匿名读取仓库 `main` 分支中本技能目录的最新提交，无需 GitHub 账号或额外管理器。首次核对一致后在本地保存 `.luster-sync-base`。更新前校验文件，将需要改写的旧文件备份至 `~/.codex/skill-backups/hunter-luster-render/`。
 
 断网、权限不足、文件冲突或校验失败时，保留本地版本并报告原因。文件完整时可以离线使用，下次调用再查。更新脚本不会上传三维模型、贴图、渲染结果或本地修改。
