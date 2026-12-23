@@ -1,16 +1,26 @@
-# Hunter Luster Render · 凌云光设备渲染
+# Hunter Luster Render · 凌云光工业设备渲染
 
-把工业检测设备或自动化装备的三维装配渲染为产品宣传图。根据零件名称、装配层级、材质槽和几何特征，区分喷涂钣金、铝型材、玻璃、光学件、导轨、气动和电控部件。保留原始模型、功能色、铭牌及已有的复杂材质。
+面向通用工业装备、机器视觉与幅面光电检测设备、精密三维与接触量测设备、点胶涂布与激光热压制程装备的商业级三维渲染技能。拿到模型后先理解整机六层空间位置与部件装配拓扑，再按 `A`–`H` 八大类 90 项工业物理材质预设赋予协调统一的整机质感，支持 **6 套深浅色画册、展厅、发布会 KV 与商业宣传片（TVC）灯光场景**。保留原始几何、功能色、铭牌贴图及已精制材质节点。
+
+## 支持的设备谱系与灯光场景
+
+- **四大设备谱系（`--machine`）**：`general`（模块化整线/通用机柜/FFU/三联件）、`inspection`（AOI/点灯/DeMura/线阵相机/幅面镀硬铬镜面导辊/镀金探针）、`metrology`（3D 线激光/花岗岩气浮基座/白陶瓷载台/远心镜头/红宝石接触测针）、`process`（压电点胶阀/防 UV 琥珀窗与三色胶筒/毛细针头/PTFE 铁氟龙/UV 固化与紫铜热压件），默认 `auto` 自动识别。
+- **六套深浅色影棚场景（`--scene`）**：
+  - 浅色系：`catalog_light`（默认柔灰白画册棚）、`pure_white`（纯净高调白底与负补光吸光卡棚，支持 `--transparent` 无白边接地阴影抠图）、`showroom_gray`（中冷灰丝缎微反射展厅棚）、`cleanroom_lab`（现代洁净室平行阵列灯带棚）。
+  - 深色与商业片系：`dark_drama`（暗调重工旗舰发布会 KV 棚）、`cinema_promo`（商业宣传片冷暖微分离立体广告棚）。
+- **整机外观涂装母体（`--coat`）**：`auto`、`silver_frame`（银框白柜）、`unibody_white`（一体折弯白柜）、`silver_white`（珍珠银白圆角罩壳）、`dark_mid`（浅灰白顶底 + 石墨深灰中段机身，自动增强暗窗反射分离度）。
+
+详见 [材质与四大设备谱系规范](references/materials.md) 与 [商业片与深浅色灯光场景指南](references/lighting.md)。
 
 ## 在 Cinema 4D 中使用
 
-已有本地包时，解压并保留 `scripts` 目录。在 C4D 中打开设备，运行 `scripts/render_c4d.py`，选择输出位置和预览尺寸。详见 [Cinema 4D 操作指南](references/cinema4d.md)。原生 C4D 工程无需安装 Blender。在渲染设置中选择标准、Redshift 或 Octane。后两者需安装相应插件，可只生成工程。出图还需可用授权和计算设备。
+已有本地包时，解压并保留 `scripts` 目录。在 C4D 中打开设备，运行 `scripts/render_c4d.py`，选择输出位置、预览尺寸与浅色画册/暗调商业影棚。详见 [Cinema 4D 操作指南](references/cinema4d.md)。原生 C4D 工程无需安装 Blender，支持标准、Redshift 与 Octane。
 
 | 渲染器 | 材质和布光 | 验证范围 |
 | --- | --- | --- |
-| 标准 | GGX 反射、透明件、棚灯与反光板 | C4D 2023.2.2 实际出图通过 |
-| Redshift | RS Standard Material、区域灯、无缝背景 | 3.5.14 已生成并重开工程，核对 52 项材质。测试环境缺渲染授权，未验证成图 |
-| OctaneRender | Universal 材质、Octane LightTag 和工程级采样 | 已核对插件参数并模拟测试，未在装有 Octane 的主机上验证工程和成图 |
+| 标准 | GGX 导体/电介质菲涅尔、分级透明件、6 套深浅影棚与屏幕斜反射卡 | C4D 2023.2.2 实际出图通过 |
+| Redshift | RS Standard Material（90 项预设含专属折射率）、物理区域灯组、无缝弧形背景 | 3.5.14 已生成并重开工程核对节点。测试环境缺渲染授权，未验证成图 |
+| OctaneRender | Universal 材质、Octane LightTag 和工程级 Path Tracing 采样 | 已核对插件参数并模拟测试，未在装有 Octane 的主机上验证工程和成图 |
 
 ## 安装到 Codex
 
@@ -24,34 +34,30 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 | 本地依赖 | 用途 |
 | --- | --- |
+| Blender 5.x，含 Cycles 和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL，完成空间拓扑赋材质与 6 套影棚渲染，或将 BLEND 转为 FBX |
 | Cinema 4D，已用 2023.2.2 桌面版验证 | 读取 C4D、FBX、OBJ、STL，生成可编辑 C4D 工程和静帧 |
-| Blender 5.x，含 Cycles 和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL 并渲染，或将 BLEND 转为 FBX |
-| Python 3，建议 3.9 或以上 | 检查技能更新，仅使用标准库 |
-| FreeCAD 自带的 Python 环境（可选） | 将 STEP/STP 转为带零件标签的 OBJ |
+| Python 3，建议 3.9 或以上 | 检查技能更新与共享拓扑规则，仅使用标准库 |
+| FreeCAD 自带的 Python 环境（可选） | 将 STEP/STP 转为保留父级与零件标签的真实尺寸米制 OBJ |
 
 [技能入口](SKILL.md) 中的应用路径以 macOS 为例。其他系统请使用实际的可执行文件路径。
 
-## 使用
+## 使用示例
 
-附上三维文件和必要的贴图。有零件表、指定机位或配色参考时可以一并提供。
+附上三维文件和必要的贴图。即使输入为纯零件编号的 CAD 白模，也会先按六层空间位置理解部件角色并赋予完整协调的整机材质。
 
-> 用 $hunter-luster-render 给这台检测设备制作一张产品宣传图。保留机身标识和安全色，让白色钣金、铝框和观察窗有清晰的明暗层次。
+> 用 $hunter-luster-render 先识别这台 CAD 白模设备的内外空间部件，按 3D 量测设备匹配花岗岩基座、导轨和光学扫描头材质，出一张标准画册图和一张暗调发布会 KV。
 
-> 用 $hunter-luster-render 在 C4D 里给这台设备分配材质，保留铭牌，检查白漆曝光，交付可编辑的 C4D 工程和主图。
+> 用 $hunter-luster-render 给这台点胶检测一体机换上珍珠银白罩壳、防 UV 琥珀侧窗和高透前推拉门，用商业宣传片冷暖影棚渲染工位质感。
 
-> 用 $hunter-luster-render 在 C4D 里用 Redshift 布光并匹配材质，只交付可编辑工程。
+> 用 $hunter-luster-render 给这台深色中段外观检测机制作展厅灰棚效果图，保留机身标识，拉开石墨门板与观察窗的反光层次。
 
-> 用 $hunter-luster-render 给这台检测设备做 Octane 预览，保留标识，检查白色门板和金属高光。
-
-> 用 $hunter-luster-render 保持上次的构图，压低顶盖高光，保留工作腔内导轨和夹具的反射。
-
-独立设备先出预览，再对照[材质参考](references/materials.md)核对匹配和曝光。已有摄影棚的工程应先区分设备和布景，避免叠加灯光。STEP 转换可能损失面色和部分实例关系。仅有编号或网格已合并时，请对照零件表核实推测的材质。
+> 用 $hunter-luster-render 在 C4D 里用 Redshift 搭建暗调商业棚并匹配整机材质，交付可编辑工程。
 
 ## 输出
 
-- 成功渲染后输出 `render.png`。仅生成工程时不输出图片。默认新机位输出 3600 × 2400 的 16 位 PNG，沿用原机位时保留原画幅。
-- `studio.blend` 或 `studio.c4d` 保留可编辑的相机、灯光、模型和材质。
-- `parts.json` 记录零件、材质槽、匹配依据和待复核项。手工指定材质时，另保留项目的 `overrides.json`。
+- 成功渲染后输出 `render.png`（默认新机位 3600 × 2400、16 位 PNG；开启 `--transparent` 时输出带独立接地柔和阴影的 RGBA 透明抠图）。
+- `studio.blend` 或 `studio.c4d` 保留可编辑的相机、灯光、反光旗板、模型和材质。
+- `parts.json` 记录整机空间分区统计（`zone_counts`）、检测机型（`machine`）、场景预设（`scene`）、各零件所在空间层（`zone`）、材质匹配依据和待复核清单（`review`）。人工修订时另保留 `overrides.json`。
 
 ## 更新与离线使用
 

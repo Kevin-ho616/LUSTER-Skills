@@ -1,4 +1,4 @@
 interface:
-  display_name: "Hunter Luster Render｜凌云光设备渲染"
-  short_description: "工业设备分材质与棚拍渲染，支持 Blender、C4D 标准、Redshift 与 Octane"
-  default_prompt: "使用 $hunter-luster-render 识别这个三维设备的内外零件，按凌云光标准赋材质并渲染，保留原始结构。"
+  display_name: "Hunter Luster Render｜凌云光工业设备渲染"
+  short_description: "四大工业设备谱系空间拓扑识别、90项精密材质适配与6套深浅色商业/宣传片影棚渲染（Blender & C4D）"
+  default_prompt: "使用 $hunter-luster-render 先分析这台工业设备各部件的空间位置与设备类型，赋予整机协调的精密物理材质，并按匹配的灯光场景渲染商业效果图。"
