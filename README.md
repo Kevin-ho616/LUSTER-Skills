@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [LUSTER Slide Layout](luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](luster-slide-layout/references/layout-index.md) · [技能说明](luster-slide-layout/SKILL.md) |
 | [Hunter 产品手册分层排版](hunter-product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](hunter-product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](hunter-product-manual-layout/SKILL.md) |
-| [Hunter Luster Render](hunter-luster-render/) | 用 Blender 或 Cinema 4D 识别设备零件、匹配材质并渲染产品宣传图 | [C4D 操作指南](hunter-luster-render/references/cinema4d.md) · [材质参考](hunter-luster-render/references/materials.md) · [技能说明](hunter-luster-render/SKILL.md) |
+| [Hunter Luster Render](hunter-luster-render/) | 识别工业设备零件、匹配材质，使用 Blender 或 C4D 标准、Redshift、Octane 制作产品图 | [C4D 操作指南](hunter-luster-render/references/cinema4d.md) · [材质参考](hunter-luster-render/references/materials.md) · [技能说明](hunter-luster-render/SKILL.md) |
 
 ## 字体资源
 
@@ -50,7 +50,7 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-product-manual
 npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render --agent codex -g -y
 ```
 
-按工作流选用 Blender 5.x 或 Cinema 4D。原生 `.c4d` 工程可直接使用 C4D 标准渲染器，已在 2023.2.2 桌面版验证。从 `.blend` 转入 C4D 需要 Blender，使用随包脚本转换 STEP/STP 需要 FreeCAD。详见[运行环境和使用说明](hunter-luster-render/README.md)。
+按工作流选用 Blender 5.x 或 Cinema 4D。C4D 标准渲染器已实测出图。Redshift 已验证原生材质与工程重开，Octane 已通过参数模拟测试。两者出图都需要对应插件、授权与设备，尚未实测成图。从 `.blend` 转入 C4D 需要 Blender，使用随包脚本转换 STEP/STP 需要 FreeCAD。详见[运行环境和使用说明](hunter-luster-render/README.md)。
 
 如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册或设备渲染技能时，将 `luster-slide-layout` 换成 `hunter-product-manual-layout` 或 `hunter-luster-render`。
 
