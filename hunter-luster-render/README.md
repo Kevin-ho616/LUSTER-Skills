@@ -4,7 +4,13 @@
 
 ## 在 Cinema 4D 中使用
 
-已有本地包时，解压并保留 `scripts` 目录。在 C4D 中打开设备，运行 `scripts/render_c4d.py`，选择输出位置和预览尺寸。详见 [Cinema 4D 操作指南](references/cinema4d.md)。原生 C4D 工程无需安装 Blender。新摄影棚使用标准渲染器，暂不生成 Redshift 或 Octane 节点。
+已有本地包时，解压并保留 `scripts` 目录。在 C4D 中打开设备，运行 `scripts/render_c4d.py`，选择输出位置和预览尺寸。详见 [Cinema 4D 操作指南](references/cinema4d.md)。原生 C4D 工程无需安装 Blender。在渲染设置中选择标准、Redshift 或 Octane。后两者需安装相应插件，可只生成工程。出图还需可用授权和计算设备。
+
+| 渲染器 | 材质和布光 | 验证范围 |
+| --- | --- | --- |
+| 标准 | GGX 反射、透明件、棚灯与反光板 | C4D 2023.2.2 实际出图通过 |
+| Redshift | RS Standard Material、区域灯、无缝背景 | 3.5.14 已生成并重开工程，核对 52 项材质。测试环境缺渲染授权，未验证成图 |
+| OctaneRender | Universal 材质、Octane LightTag 和工程级采样 | 已核对插件参数并模拟测试，未在装有 Octane 的主机上验证工程和成图 |
 
 ## 安装到 Codex
 
@@ -33,13 +39,17 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 > 用 $hunter-luster-render 在 C4D 里给这台设备分配材质，保留铭牌，检查白漆曝光，交付可编辑的 C4D 工程和主图。
 
+> 用 $hunter-luster-render 在 C4D 里用 Redshift 布光并匹配材质，只交付可编辑工程。
+
+> 用 $hunter-luster-render 给这台检测设备做 Octane 预览，保留标识，检查白色门板和金属高光。
+
 > 用 $hunter-luster-render 保持上次的构图，压低顶盖高光，保留工作腔内导轨和夹具的反射。
 
 独立设备先出预览，再对照[材质参考](references/materials.md)核对匹配和曝光。已有摄影棚的工程应先区分设备和布景，避免叠加灯光。STEP 转换可能损失面色和部分实例关系。仅有编号或网格已合并时，请对照零件表核实推测的材质。
 
 ## 输出
 
-- `render.png` 为主图。默认新机位输出 3600 × 2400 的 16 位 PNG，沿用原机位时保留原画幅。
+- 成功渲染后输出 `render.png`。仅生成工程时不输出图片。默认新机位输出 3600 × 2400 的 16 位 PNG，沿用原机位时保留原画幅。
 - `studio.blend` 或 `studio.c4d` 保留可编辑的相机、灯光、模型和材质。
 - `parts.json` 记录零件、材质槽、匹配依据和待复核项。手工指定材质时，另保留项目的 `overrides.json`。
 

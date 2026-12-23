@@ -20,6 +20,7 @@ if not scripts or not (scripts / "finishes.py").is_file():
 sys.path.insert(0, str(scripts))
 try:
     from finishes import PRESETS, named, normal, shape
+    import hlr_native as native
 finally:
     sys.path.pop(0)
 
@@ -35,11 +36,15 @@ def rgb(code):
     return V(*(n / 255 for n in bytes.fromhex(code)))
 
 
-def material(scene, key, tint, preview):
+def material(scene, key, tint, preview, engine):
     color, metal, rough = PRESETS[key]
-    mat = c.BaseMaterial(c.Mmaterial)
-    mat.SetName("HLR • " + key + (" • " + tint if tint else ""))
+    name = "HLR • " + key + (" • " + tint if tint else "")
     base = rgb(tint or color)
+    if engine in native.ENGINES:
+        trans = .94 if key in GLASS else (.38 if key == "B06" else 0.)
+        return native.material(scene, engine, name, base, metal, rough, trans)
+    mat = c.BaseMaterial(c.Mmaterial)
+    mat.SetName(name)
     mat[c.MATERIAL_COLOR_COLOR] = base
     mat[c.MATERIAL_COLOR_BRIGHTNESS] = .50 if metal else 1.
     mat.RemoveReflectionAllLayers()
@@ -79,7 +84,7 @@ def objects(scene):
         for index, obj in enumerate(nodes):
             addr = path + str(index)
             title = obj.GetName()
-            if title == RIG or obj.GetType() in (c.Olight,c.Ocamera,c.Ofloor,c.Osky,c.Obackground,c.Oenvironment):
+            if title == RIG or obj.GetType() in (native.RS_LIGHT,c.Olight,c.Ocamera,c.Ofloor,c.Osky,c.Obackground,c.Oenvironment):
                 continue
             layer = obj.GetLayerData(scene)
             shown = visible and obj.GetRenderMode() != c.MODE_OFF and (not layer or layer["render"])
@@ -96,7 +101,7 @@ def objects(scene):
     yield from visit(scene.GetObjects(), "", [], True, False)
 
 
-def assign(scene, items, lo, hi, overrides, preview):
+def assign(scene, items, lo, hi, overrides, preview, engine):
     extent = hi - lo
     scale = max(extent.x, extent.y, extent.z)
     counts = Counter(o.GetName() for o, *_ in items)
@@ -146,7 +151,7 @@ def assign(scene, items, lo, hi, overrides, preview):
                 screens.append((b-a,(a+b)*.5))
             if key != "KEEP":
                 if (key,tint) not in cache:
-                    cache[key,tint] = material(scene, key, tint, preview)
+                    cache[key,tint] = material(scene, key, tint, preview, engine)
                 if not tag:
                     tag = obj.MakeTag(c.Ttexture)
                 tag.SetMaterial(cache[key,tint])
@@ -159,7 +164,7 @@ def assign(scene, items, lo, hi, overrides, preview):
     return rows, screens
 
 
-def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens):
+def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens, engine):
     group = c.BaseObject(c.Onull)
     group.SetName(RIG)
     scene.InsertObject(group)
@@ -188,8 +193,13 @@ def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens):
     camera[c.CAMERAOBJECT_TARGETDISTANCE] = distance
     scene.GetRenderBaseDraw().SetSceneCamera(camera)
     scene.GetActiveBaseDraw().SetSceneCamera(camera)
+    tag_id = native.oct_light_id() if engine == "octane" else None
     def light(name,x,y,z,w,h,power,tone,shadow=False):
-        obj = add(c.Olight,name,mid+(right*x+front*y+up*z)*scale,mid)
+        kind = native.RS_LIGHT if engine == "redshift" else c.Olight
+        obj = add(kind,name,mid+(right*x+front*y+up*z)*scale,mid)
+        if engine in native.ENGINES:
+            native.light(obj,engine,tag_id,w*scale,h*scale,power,tone)
+            return
         obj[c.LIGHT_TYPE] = c.LIGHT_TYPE_AREA
         obj[c.LIGHT_COLOR] = V(*tone)
         obj[c.LIGHT_BRIGHTNESS] = power
@@ -208,6 +218,9 @@ def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens):
     light("Rim",-.05,-.84,1.32,1.65,.52,.83,(.91,.95,1),True)
     light("Work light",-.18,.96,.02,.65,.21,.26,(1,1,1))
     light("Reflection",-.87,.55,.08,.35,1.44,.29,(.96,.98,1))
+    if engine in native.ENGINES:
+        native.sweep(scene,group,engine,V(mid.x,lo.y,mid.z),scale,right,front)
+        return
     if screens:
         extent, center = max(screens, key=lambda item: item[0].GetLength())
         axis = min(range(3),key=lambda i:extent[i])
@@ -256,7 +269,7 @@ def load(path):
 
 
 def run(source, output, *, preview=False, width=None, overrides=None,
-        keep_studio=False, azimuth=31, elevation=11):
+        keep_studio=False, azimuth=31, elevation=11, engine="auto", project_only=False):
     out = Path(output).expanduser().resolve()
     if out.exists():
         raise FileExistsError("Choose a new output folder: " + str(out))
@@ -273,17 +286,16 @@ def run(source, output, *, preview=False, width=None, overrides=None,
         scene = load(path)
     scene.ExecutePasses(None, True, True, True, c.BUILDFLAGS_NONE)
     rd = scene.GetActiveRenderData()
-    if rd[c.RDATA_RENDERENGINE] not in (c.RDATA_RENDERENGINE_STANDARD, c.RDATA_RENDERENGINE_PHYSICAL):
-        raise ValueError("此工程使用其他渲染器，请保留原渲染器和节点材质，勿混用标准材质。")
     def existing(nodes):
         for obj in nodes:
-            if obj.GetName()==RIG or obj.GetType() in (c.Olight,c.Ofloor,c.Osky,c.Obackground,c.Oenvironment):
+            if obj.GetName()==RIG or obj.GetType() in (native.RS_LIGHT,c.Olight,c.Ofloor,c.Osky,c.Obackground,c.Oenvironment):
                 return True
             if existing(obj.GetChildren()):
                 return True
         return False
     if keep_studio is None:
         keep_studio = existing(scene.GetObjects())
+    engine = native.select(rd,engine,keep_studio)
     if not keep_studio and existing(scene.GetObjects()):
         raise ValueError("Existing studio: isolate equipment first or use keep_studio")
     if keep_studio and not scene.GetRenderBaseDraw().HasCameraLink():
@@ -297,14 +309,20 @@ def run(source, output, *, preview=False, width=None, overrides=None,
     lo,hi = bounds(points)
     if (hi-lo).GetLength() < 1.e-7:
         raise ValueError("Degenerate geometry")
-    rows,screens = assign(scene,items,lo,hi,mapping,preview)
+    notice = None
+    if engine in native.ENGINES:
+        notice = native.configure(rd,engine,preview,keep_studio)
+        if notice:
+            print(notice)
+    rows,screens = assign(scene,items,lo,hi,mapping,preview,engine)
     ratio = rd[c.RDATA_XRES]/rd[c.RDATA_YRES] if keep_studio else 1.5
     w = width or (960 if preview else 3600)
     h = max(1,round(w/ratio))
     if not keep_studio:
-        rd[c.RDATA_RENDERENGINE] = c.RDATA_RENDERENGINE_STANDARD
+        if engine == "standard":
+            rd[c.RDATA_RENDERENGINE] = c.RDATA_RENDERENGINE_STANDARD
         rd[c.RDATA_AUTOLIGHT] = False
-        studio(scene,lo,hi,points,ratio,azimuth,elevation,preview,screens)
+        studio(scene,lo,hi,points,ratio,azimuth,elevation,preview,screens,engine)
     rd[c.RDATA_XRES], rd[c.RDATA_YRES] = float(w),float(h)
     rd[c.RDATA_FILMASPECT] = ratio
     rd[c.RDATA_ANTIALIASING] = c.RDATA_ANTIALIASING_BEST
@@ -317,7 +335,8 @@ def run(source, output, *, preview=False, width=None, overrides=None,
     rd[c.RDATA_PATH] = "render"
     rd[c.RDATA_SAVEIMAGE] = False
     rd[c.RDATA_GLOBALSAVE] = False
-    report = dict(source=scene.GetDocumentName(), objects=len(items),slots=len(rows),axis="Y-up",
+    report = dict(source=scene.GetDocumentName(), engine=engine, notices=[notice] if notice else [],
+                  objects=len(items),slots=len(rows),axis="Y-up",
                   review=[r['id'] for r in rows if r['confidence']=="低"],parts=rows)
     scene.SetDocumentName("studio.c4d")
     out.mkdir(parents=True)
@@ -333,15 +352,29 @@ def run(source, output, *, preview=False, width=None, overrides=None,
         raise RuntimeError("Saved object count differs from the input")
     if c.documents.GetAllAssetsNew(saved,False,"",c.ASSETDATA_FLAG_0,[]) != c.GETALLASSETSRESULT_OK:
         raise RuntimeError("Check linked assets in the saved project")
-    (out/"parts.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    if engine in native.ENGINES:
+        names = {r["material"] for r in rows if r["preset"] != "KEEP"}
+        if not keep_studio:
+            names.add("HLR • Sweep")
+        native.verify(saved,engine,names)
+    def record(status):
+        report["status"] = status
+        (out/"parts.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    record("project_saved")
     if mapping:
         (out/"overrides.json").write_text(json.dumps(mapping,ensure_ascii=False,indent=2),encoding="utf-8")
+    if project_only:
+        print("HLR",engine,"project only",out)
+        return
     bmp = c.bitmaps.MultipassBitmap(w,h,c.COLORMODE_RGBw)
     status = c.documents.RenderDocument(saved,saved.GetActiveRenderData().GetData(),bmp,c.RENDERFLAGS_EXTERNAL)
     if status != c.RENDERRESULT_OK:
-        raise RuntimeError("RenderDocument failed: "+str(status))
+        record("render_failed")
+        raise RuntimeError(f"{engine} 渲染失败（C4D 返回 {status}）。工程已保存至 {out}。请检查渲染日志、授权与计算设备。")
     if bmp.Save(str(out/"render.png"),c.FILTER_PNG,None,c.SAVEBIT_16BITCHANNELS) != c.IMAGERESULT_OK:
+        record("png_failed")
         raise RuntimeError("PNG save failed")
+    record("rendered")
     print("HLR",len(items),"objects,",len(report["review"]),"to review,",out)
 
 
@@ -349,18 +382,23 @@ def main():
     if isinstance(globals().get("doc"), c.documents.BaseDocument):
         folder = c.storage.LoadDialog(title="选择输出位置",flags=c.FILESELECT_DIRECTORY)
         if folder:
-            preview = c.gui.QuestionDialog("先出 960 像素预览？选择否将直接渲染 3600 像素主图。")
+            ident = doc.GetActiveRenderData()[c.RDATA_RENDERENGINE]
+            project = ident in native.ENGINES.values() and c.gui.QuestionDialog(
+                "只生成可编辑工程和零件清单？选择否将调用当前渲染器出图。")
+            preview = not project and c.gui.QuestionDialog("先出 960 像素预览？选择否将直接渲染 3600 像素主图。")
             target = Path(folder)/datetime.now().strftime("HLR-%Y%m%d-%H%M%S")
             try:
-                run(doc,target,preview=preview,keep_studio=None)
+                run(doc,target,preview=preview,keep_studio=None,project_only=project)
             except (ValueError,RuntimeError,OSError) as error:
                 c.gui.MessageDialog(str(error))
                 return
-            c.gui.MessageDialog("已输出工程、图片与材质清单\n"+str(target))
+            c.gui.MessageDialog(("已输出工程与材质清单，未渲染\n" if project else "已输出工程、图片与材质清单\n")+str(target))
         return
     ap = argparse.ArgumentParser()
     ap.add_argument("source")
     ap.add_argument("output")
+    ap.add_argument("--engine",choices=["auto","standard","redshift","octane"],default="auto")
+    ap.add_argument("--project-only",action="store_true")
     ap.add_argument("--preview",action="store_true")
     ap.add_argument("--width",type=int)
     ap.add_argument("--azimuth",type=float,default=31)

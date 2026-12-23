@@ -20,7 +20,7 @@ NAME = "hunter-luster-render"
 PRIVATE = False
 STATE = ".luster-sync-base"
 SCRIPT = "scripts/sync_github.py"
-REQUIRED = {"SKILL.md", SCRIPT, "README.md", "agents/openai.yaml", "references/materials.md", "scripts/render.py", "scripts/finishes.py", "scripts/step_to_obj.py", "references/cinema4d.md", "scripts/render_c4d.py", "scripts/blend_to_fbx.py"}
+REQUIRED = {"SKILL.md", SCRIPT, "README.md", "agents/openai.yaml", "references/materials.md", "scripts/render.py", "scripts/finishes.py", "scripts/step_to_obj.py", "references/cinema4d.md", "scripts/render_c4d.py", "scripts/hlr_native.py", "scripts/blend_to_fbx.py"}
 
 
 def api(path):
