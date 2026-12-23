@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [LUSTER Slide Layout](luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](luster-slide-layout/references/layout-index.md) · [技能说明](luster-slide-layout/SKILL.md) |
 | [Hunter 产品手册分层排版](hunter-product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](hunter-product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](hunter-product-manual-layout/SKILL.md) |
+| [Hunter Luster Render](hunter-luster-render/) | 从工业设备三维模型识别零件、匹配材质并渲染产品宣传图 | [材质参考](hunter-luster-render/references/materials.md) · [技能说明](hunter-luster-render/SKILL.md) |
 
 ## 字体资源
 
@@ -43,7 +44,15 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout -
 npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-product-manual-layout --agent codex -g -y
 ```
 
-如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册技能时，将 `luster-slide-layout` 换成 `hunter-product-manual-layout`。
+**Hunter Luster Render · 凌云光设备渲染**
+
+```bash
+npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render --agent codex -g -y
+```
+
+渲染需要本机安装 Blender 5.x。STEP/STP 转换还需要 FreeCAD。详见[运行环境和使用说明](hunter-luster-render/README.md)。
+
+如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册或设备渲染技能时，将 `luster-slide-layout` 换成 `hunter-product-manual-layout` 或 `hunter-luster-render`。
 
 ```bash
 npx -y skills@latest add . --skill luster-slide-layout --agent codex -g -y
@@ -55,13 +64,15 @@ npx -y skills@latest add . --skill luster-slide-layout --agent codex -g -y
 
 > 用 $hunter-product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页。
 
+> 用 $hunter-luster-render 给这台检测设备渲染一张浅灰背景的产品图，保留按钮和铭牌，检查白色面板曝光。
+
 浏览演示文稿版式可以直接打开[样页索引](luster-slide-layout/references/layout-index.md)。制作或编辑 PPTX 前，请按[引擎配置](luster-slide-layout/README.md#引擎配置)准备 Python 环境。
 
 ## 收录新技能
 
 在仓库根目录下为每个技能建立独立文件夹，以 `<技能名>/SKILL.md` 为入口。把使用说明写在同目录的 `README.md`，按需附带脚本、参考资料和素材，再将技能和使用场景加入上方目录。安装命令中的 `--skill` 对应技能名。
 
-现有和新增技能默认执行双向同步，每个技能独立记录版本。
+每个技能独立记录版本。Hunter Luster Render 的随包脚本只检查和拉取更新，发布本地修改须由用户明确选择。其他技能沿用各自的同步约定。
 
 - **调用前检查更新**。在 `SKILL.md` 的业务步骤前写明更新流程。每次调用只检查 `main` 上本技能目录的最新提交。首次核对文件后记录本地版本。发现更新先备份、同步并校验，再重读入口。遇到冲突时保留本地修改，待合并并验证后再更新版本记录。
 - **本地更新后回传**。已获授权的维护环境在验证通过后自动提交本次修改，并核对 GitHub 上的文件。只提交当前技能的相关文件，排除项目稿件、凭据和本机配置。普通安装和拉取更新不会触发上传。

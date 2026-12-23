@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hunter Luster Render｜凌云光设备渲染"
+  short_description: "识别工业设备外壳与内部零件，按凌云光参考匹配材质并完成棚拍渲染"
+  default_prompt: "使用 $hunter-luster-render 识别这个三维设备的内外零件，按凌云光标准赋材质并渲染，保留原始结构。"
