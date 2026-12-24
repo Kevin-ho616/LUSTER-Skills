@@ -16,9 +16,9 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-slide-l
 
 每次调用时，技能用 Python 3 和 curl 检查本目录在 `main` 上的最新提交。首次检查会核对已安装文件并把版本写入本地的 `.luster-sync-base`。之后仅在本技能更新时备份和同步文件。其他技能的提交不会触发更新。遇到网络故障或本地修改冲突时，保留原版本并提示。
 
-## 原生图形生成
+## 原生图形与矢量图标生成
 
-可直接描述要表达的内容。助手提取对象、方向和例外，按[十类主图方法](references/native-diagrams.md)选择构图。内置[原生图形生成器](scripts/native_diagrams.py)支持[十类 120 种构图](references/native-atlas.md)，每类 12 种。默认白底、分层中性灰和品牌红 `#DF0011`。给出内容关系和条目后可自动选版，也可指定构图比较画面。长清单支持分页，可按交付物、角色、部件剖面、字段和交叉计数深化图文层次。也可以组合自由曲线、渐变、连接符和可编辑文字定制主图。使用公司起稿，直接写入 PPTX，无需 HTML。
+全程**严禁 HTML 与网页截图方式**，直接基于公司母版写入 100% 原生可编辑 PowerPoint 图形（标准内页主标题下不加小标题，留足顶部呼吸空间）。可直接描述要表达的内容，助手提取对象、方向和例外，按[十类主图方法](references/native-diagrams.md)选择构图。内置[原生图形生成器](scripts/native_diagrams.py)支持[十类 120 种构图](references/native-atlas.md)（每类 12 种），配套[原生矢量图标引擎](scripts/native_icons.py)可将内置 5,138 个 `tabler-outline` 图标及 160+ 中英文语义别名直接编译为 PowerPoint 原生 DrawingML 矢量路径，用于开放式去框分块与主图周边解说（`symbols`），告别密集网页卡片感与单调纯灰图形。主图与图标默认采用清透白底 + 凌云红 `#DF0011` 焦点 + 科技蓝/工业青绿/活力橙/精工靛蓝/暖金品牌多色体系，并强制执行「**先出初稿 `*_draft.pptx` → 终稿前真机排版质检（[layout_audit.py](scripts/layout_audit.py) + [audit_slide_craft.py](scripts/audit_slide_craft.py) + 渲染目视检查）与主动调优行距/间距/防重叠 → 零缺陷后再输出终稿**」闭环。
 
 例如“用同一组节点，先说明一次处理到哪里结束，再说明下一轮用什么作为输入”。单向流程和反馈循环会分别构图。没有返回依据时保留单向路径。
 

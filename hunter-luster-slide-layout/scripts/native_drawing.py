@@ -17,6 +17,40 @@ EDGE, PALE, WHITE = "BCBCBC", "F1F1F1", "FFFFFF"
 GLASS = ("FAFAFA", "E5E5E5", "C8C8C8")
 STEEL = ("BCBCBC", "FAFAFA", "E5E5E5", "A0A0A0")
 
+# LUSTER 2025 Brand Chromatic Palette:
+# Each entry = (vivid, deep, pale, face_grad, bevel_grad)
+PALETTE = {
+    "red": ("DF0011", "A8000D", "FDECEE", ("FDECEE", "F8C2C8", "EB7480"), ("C93A46", "E67A83", "A82430")),
+    "blue": ("2582D8", "16528E", "EAF4FD", ("EDF6FE", "C0DFFA", "79B9F2"), ("3C7EBC", "84B8E8", "285E94")),
+    "teal": ("2B9E6F", "196B4A", "E9F7F1", ("ECF9F3", "BCE7D5", "76CFA9"), ("358865", "7CC4A5", "226348")),
+    "orange": ("E87B0E", "9F4F04", "FEF3E7", ("FFF5EA", "FCD8B2", "F6AE62"), ("C97420", "EEAB68", "9E5510")),
+    "indigo": ("5066C6", "2F408C", "EEF1FC", ("F1F3FD", "CBD3F7", "8E9FE9"), ("4C5DA8", "8E9CD8", "344282")),
+    "gold": ("D69800", "8C6200", "FEF8E4", ("FFF9E8", "FAE5A2", "EFC956"), ("B88918", "E4BF5A", "8C660C")),
+}
+NON_RED_SERIES = ("blue", "teal", "orange", "indigo", "gold")
+FULL_SERIES = ("red", "blue", "teal", "orange", "indigo", "gold")
+TINT_BY_VIVID = {v[0]: v[2] for v in PALETTE.values()}
+APPROVED_CHROMATIC = {
+    c[:6]
+    for entry in PALETTE.values()
+    for item in entry
+    for c in (item if isinstance(item, tuple) else (item,))
+} | {"4B9BE8", "3AA87B", "5A7599", "DCE6F7", "2684D8", "F5A3AC", "E85C68"}
+
+
+def swatch(i, focus=-1):
+    """Return (vivid, deep, pale, face_grad, bevel_grad) for item `i`.
+
+    When a `focus` item is specified, LUSTER brand red is reserved exclusively for `focus`
+    and remaining items cycle cleanly through blue, teal, orange, indigo, and gold.
+    """
+    if focus >= 0:
+        if i == focus:
+            return PALETTE["red"]
+        slot = i - 1 if i > focus else i
+        return PALETTE[NON_RED_SERIES[slot % len(NON_RED_SERIES)]]
+    return PALETTE[FULL_SERIES[i % len(FULL_SERIES)]]
+
 
 def sub(node, tag, **attrs):
     item = OxmlElement("a:" + tag)
@@ -108,11 +142,13 @@ def typeset(tf, rows, size, color=INK, bold=False, align="l"):
     tf.word_wrap = False
     tf.auto_size = MSO_AUTO_SIZE.NONE
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    gap = round(size * 0.25, 1)
     for i, row in enumerate(rows):
         p = tf.add_paragraph() if i else tf.paragraphs[0]
         p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
-        p.space_before = p.space_after = Pt(0)
-        p.line_spacing = 1.02
+        p.space_before = Pt(0)
+        p.space_after = Pt(gap if i < len(rows) - 1 else 0)
+        p.line_spacing = 1.36
         pr = p._p.get_or_add_pPr()
         pr.set("marL", "0")
         pr.set("indent", "0")
@@ -217,6 +253,14 @@ class Canvas:
 
     def line(self, coords, color=EDGE, sw=1, name="引线"):
         return self.path(name, coords, None, color, sw)
+
+    def icon(self, name, x, y, size=22, color=DARK, sw=None, badge="none", accent=RED, focus=False, tint=None):
+        """Draw a native DrawingML vector icon (builtin or any bundled tabler-outline icon)."""
+        from native_icons import draw_icon
+
+        return draw_icon(
+            self, name, x, y, size=size, color=color, sw=sw, badge=badge, accent=accent, focus=focus, tint=tint
+        )
 
     def connector(self, start, end, arrow=True):
         s = self.shapes.add_connector(MSO_CONNECTOR.ELBOW, 0, 0, 0, 0)

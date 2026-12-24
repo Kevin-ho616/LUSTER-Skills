@@ -1,4 +1,4 @@
 interface:
   display_name: "Hunter LUSTER Slide Layout"
-  short_description: "按内容生成十类原生主图，使用凌云光母版策划、美化和编辑 PPTX"
-  default_prompt: "使用 $hunter-luster-slide-layout。有原稿要美化时保留全部内容。从主题开始时先与我定稿，再给分页内容并排版。用公司母版和 52 条设计原则核对最终 PPTX。"
+  short_description: "严禁 HTML，用清透多色 PPT 原生图形与矢量图标生成十类主图，内置初稿质检调优至终稿闭环"
+  default_prompt: "使用 $hunter-luster-slide-layout。严禁 HTML 或网页卡片化生成；标准内页主标题下不加小标题；全程用公司母版和 PowerPoint 原生图形、清透品牌多色系（告别纯灰）与原生矢量图标引领分块并保持充足留白。严格遵循「先出初稿 -> 终稿前运行 layout_audit.py 与 audit_slide_craft.py 并真机渲染逐页排查行距/间距/重叠 -> 主动调优至零缺陷最佳状态 -> 输出终稿」三阶段闭环。"
