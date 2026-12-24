@@ -1099,12 +1099,12 @@ if stage_kind == "gobo":
     for poly in cmesh.polygons:
         poly.use_smooth = True
     cyc = add("Gobo Cyclorama", cmesh, Vector((0, 0, 0)))
-    cmat = make_mat("gobo backdrop", (.37, .35, .325), rough=.70, emit_rgb=(.44, .42, .395), emit_strength=.025)
+    cmat = make_mat("gobo backdrop", (.32, .302, .28), rough=.70, emit_rgb=(.38, .36, .34), emit_strength=.020)
     cyc.data.materials.append(cmat)
 
     gobo_target = base_origin + back * (curve_start + cove_r * .95) + right * (.12 * scale) + Vector((0, 0, .62 * scale))
     sun_ob = softbox(
-        "Gobo sun", -2.55, 1.10, 2.25, .14, .14, 32.0, (1.0, .945, .865), spread_deg=76.0, aim=gobo_target
+        "Gobo sun", -2.55, 1.10, 2.25, .14, .14, 29.0, (1.0, .945, .865), spread_deg=76.0, aim=gobo_target
     )
     sun_ray = gobo_target - sun_ob.location
     gobo_pos = sun_ob.location + sun_ray * .42
@@ -1199,7 +1199,7 @@ elif stage_kind == "cleanroom_env":
 
     trim_mat = make_mat("cleanroom trim", (.70, .74, .78), metallic=.80, rough=.30)
     base_mat = make_mat("cleanroom skirt", (.22, .25, .29), rough=.54)
-    win_mat = make_grad_glass("cleanroom bay glass", floor_z + .62 * scale, floor_z + 1.48 * scale, (.34, .41, .49), (.68, .76, .84), .48)
+    win_mat = make_grad_glass("cleanroom bay glass", floor_z + .62 * scale, floor_z + 1.48 * scale, (.32, .39, .47), (.64, .72, .80), .38)
     ceil_mat = make_mat("cleanroom ceiling", (.64, .68, .73), rough=.48)
     led_mat = make_mat("cleanroom led", (.96, .985, 1.0), rough=.18, emit_rgb=(.94, .98, 1.0), emit_strength=4.6)
 
@@ -1246,7 +1246,7 @@ elif stage_kind == "factory_hall":
 
     col_mat = make_mat("factory column", (.30, .33, .37), metallic=.58, rough=.36)
     mull_mat = make_mat("factory mullion", (.16, .19, .23), metallic=.74, rough=.34)
-    curtain_mat = make_grad_glass("factory curtain", floor_z + .55 * scale, floor_z + 3.2 * scale, (.44, .50, .57), (.76, .82, .88), .62)
+    curtain_mat = make_grad_glass("factory curtain", floor_z + .55 * scale, floor_z + 3.2 * scale, (.42, .48, .55), (.72, .78, .85), .50)
     stripe_mat = make_mat("factory aisle stripe", (.20, .30, .42), rough=.44)
 
     add_box("Factory Dado", wall_origin + fh_b * (.06 * scale) + Vector((0, 0, .305 * scale)), (16.0 * scale, .12 * scale, .61 * scale), fh_rot, dado_mat)
