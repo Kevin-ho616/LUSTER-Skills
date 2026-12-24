@@ -1,16 +1,16 @@
-# LUSTER Slide Layout
+# Hunter LUSTER Slide Layout
 
 为凌云光的产品介绍、技术评审和项目汇报制作可编辑的 PowerPoint。可以按图挑选样页，保留原文美化现有稿件，或从文档和数据开始策划新稿。
 
-**[按图选版](references/layout-index.md) · [下载可编辑 PPTX 索引](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/luster-slide-layout/references/layout-index.pptx) · [下载带书签的 PDF](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/luster-slide-layout/references/layout-index.pdf) · [查看 SKILL.md](SKILL.md)**
+**[按图选版](references/layout-index.md) · [下载可编辑 PPTX 索引](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/hunter-luster-slide-layout/references/layout-index.pptx) · [下载带书签的 PDF](https://github.com/Kevin-ho616/LUSTER-Skills/raw/refs/heads/main/hunter-luster-slide-layout/references/layout-index.pdf) · [查看 SKILL.md](SKILL.md)**
 
 ## 一键安装
 
 ```bash
-npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout --agent codex -g -y
+npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-slide-layout --agent codex -g -y
 ```
 
-建议使用 Node.js 22.20.0 或更高版本（含 `npx`）和 Git。示例为 Codex 全局安装 `luster-slide-layout`，跳过确认提示。使用其他客户端时，将 `codex` 换成对应的客户端标识。浏览样册可直接打开上方索引。要运行制稿脚本，请完成下方的[引擎配置](#引擎配置)。
+建议使用 Node.js 22.20.0 或更高版本（含 `npx`）和 Git。示例为 Codex 全局安装 `hunter-luster-slide-layout`，跳过确认提示。使用其他客户端时，将 `codex` 换成对应的客户端标识。浏览样册可直接打开上方索引。要运行制稿脚本，请完成下方的[引擎配置](#引擎配置)。
 
 ## 自动更新
 
@@ -48,10 +48,10 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout -
 
 ## 使用示例
 
-- **找样页**　用 `$luster-slide-layout` 找一张适合比较五种设备配置的表格，给出原样册和页码。
-- **美化原稿**　用 `$luster-slide-layout` 整理这份技术评审稿。保留文案、型号、单位、图片和备注，把工序与共享平台画成可编辑的架构图。
-- **局部修改**　用 `$luster-slide-layout` 只更新第 6 页图表和工作簿中的数据，保留其他页的内容与样式。
-- **策划新稿**　用 `$luster-slide-layout` 根据项目周报拟一份面向管理层的汇报。先确认内容，再给分页稿，最后用公司母版生成 PPTX。
+- **找样页**　用 `$hunter-luster-slide-layout` 找一张适合比较五种设备配置的表格，给出原样册和页码。
+- **美化原稿**　用 `$hunter-luster-slide-layout` 整理这份技术评审稿。保留文案、型号、单位、图片和备注，把工序与共享平台画成可编辑的架构图。
+- **局部修改**　用 `$hunter-luster-slide-layout` 只更新第 6 页图表和工作簿中的数据，保留其他页的内容与样式。
+- **策划新稿**　用 `$hunter-luster-slide-layout` 根据项目周报拟一份面向管理层的汇报。先确认内容，再给分页稿，最后用公司母版生成 PPTX。
 
 ## 样册和品牌规范
 
@@ -78,7 +78,7 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout -
 仓库不含本机 Python 虚拟环境。首次使用或更新后缺少 `.venv` 时，在安装目录中用 [uv](https://docs.astral.sh/uv/) 创建环境。以下为 macOS 和 Linux 示例，若安装位置不同，先切换到实际包含 `SKILL.md` 和 `ppt-master/` 的目录。
 
 ```bash
-cd "$HOME/.agents/skills/luster-slide-layout"
+cd "$HOME/.agents/skills/hunter-luster-slide-layout"
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -r ppt-master/requirements.txt
 .venv/bin/python ppt-master/scripts/attribution_guard.py

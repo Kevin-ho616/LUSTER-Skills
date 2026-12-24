@@ -6,7 +6,7 @@
 
 | 技能 | 适用场景 | 快速入口 |
 | --- | --- | --- |
-| [LUSTER Slide Layout](luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](luster-slide-layout/references/layout-index.md) · [技能说明](luster-slide-layout/SKILL.md) |
+| [Hunter LUSTER Slide Layout](hunter-luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](hunter-luster-slide-layout/references/layout-index.md) · [技能说明](hunter-luster-slide-layout/SKILL.md) |
 | [Hunter 产品手册分层排版](hunter-product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](hunter-product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](hunter-product-manual-layout/SKILL.md) |
 | [Hunter Luster Render](hunter-luster-render/) | 识别工业设备零件、匹配材质，使用 Blender 或 C4D 标准、Redshift、Octane 制作产品图 | [C4D 操作指南](hunter-luster-render/references/cinema4d.md) · [材质参考](hunter-luster-render/references/materials.md) · [技能说明](hunter-luster-render/SKILL.md) |
 
@@ -32,10 +32,10 @@
 
 准备好 Node.js、npx 和 Git 后，按需运行对应的安装命令。
 
-**演示文稿排版**
+**Hunter LUSTER Slide Layout · 演示文稿排版**
 
 ```bash
-npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill luster-slide-layout --agent codex -g -y
+npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-slide-layout --agent codex -g -y
 ```
 
 **Hunter 产品手册分层排版**
@@ -52,21 +52,21 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 按工作流选用 Blender 5.x 或 Cinema 4D。C4D 标准渲染器已实测出图。Redshift 已验证原生材质与工程重开，Octane 已通过参数模拟测试。两者出图都需要对应插件、授权与设备，尚未实测成图。从 `.blend` 转入 C4D 需要 Blender，使用随包脚本转换 STEP/STP 需要 FreeCAD。详见[运行环境和使用说明](hunter-luster-render/README.md)。
 
-如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册或设备渲染技能时，将 `luster-slide-layout` 换成 `hunter-product-manual-layout` 或 `hunter-luster-render`。
+如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册或设备渲染技能时，将 `hunter-luster-slide-layout` 换成 `hunter-product-manual-layout` 或 `hunter-luster-render`。
 
 ```bash
-npx -y skills@latest add . --skill luster-slide-layout --agent codex -g -y
+npx -y skills@latest add . --skill hunter-luster-slide-layout --agent codex -g -y
 ```
 
 ## 调用示例
 
-> 用 $luster-slide-layout 找一张能对比五种设备配置的样页，告诉我样册名称和页码。
+> 用 $hunter-luster-slide-layout 找一张能对比五种设备配置的样页，告诉我样册名称和页码。
 
 > 用 $hunter-product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页。
 
 > 用 $hunter-luster-render 给这台检测设备渲染一张浅灰背景的产品图，保留按钮和铭牌，检查白色面板曝光。
 
-浏览演示文稿版式可以直接打开[样页索引](luster-slide-layout/references/layout-index.md)。制作或编辑 PPTX 前，请按[引擎配置](luster-slide-layout/README.md#引擎配置)准备 Python 环境。
+浏览演示文稿版式可以直接打开[样页索引](hunter-luster-slide-layout/references/layout-index.md)。制作或编辑 PPTX 前，请按[引擎配置](hunter-luster-slide-layout/README.md#引擎配置)准备 Python 环境。
 
 ## 收录新技能
 

@@ -11,8 +11,10 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "luster-slide-layout"
+NAME = "hunter-luster-slide-layout"
 REPO = "Kevin-ho616/LUSTER-Skills"
+BRANCH = "main"
+DIRECTORY = "hunter-luster-slide-layout"
 STATE = Path(".luster-sync-base")
 API = f"https://api.github.com/repos/{REPO}"
 PARTS = {"SKILL.md", "README.md", "agents", "assets", "references", "scripts", "ppt-master"}
@@ -32,7 +34,7 @@ def snapshot(revision, directory):
     with ZipFile(archive) as z:
         if z.comment != revision.encode():
             raise ValueError("压缩包提交号不一致")
-        prefix = f"{REPO.split('/')[-1]}-{revision}/{NAME}/"
+        prefix = f"{REPO.split('/')[-1]}-{revision}/{DIRECTORY}/"
         for item in z.infolist():
             if item.is_dir() or not item.filename.startswith(prefix):
                 continue
@@ -99,7 +101,7 @@ def install(changes, base):
 def sync():
     state = read(ROOT / STATE)
     base = state[0].decode().strip() if state else ""
-    commits = json.loads(get(f"{API}/commits?sha=main&path={NAME}&per_page=1"))
+    commits = json.loads(get(f"{API}/commits?sha={BRANCH}&path={DIRECTORY}&per_page=1"))
     head = commits[0]["sha"] if commits else ""
     if not re.fullmatch("[0-9a-f]{40}", head) or (state and not re.fullmatch("[0-9a-f]{40}", base)):
         raise ValueError("本地或远端版本号无效")
@@ -127,7 +129,7 @@ def sync():
         changes[path] = current, new.get(path)
     updated = new[entry][0]
     metadata = re.match(rb"---\n(.*?)\n---\n", updated, re.S)
-    if not metadata or not re.search(rb"(?m)^name: luster-slide-layout$", metadata[1]):
+    if not metadata or not re.search(rb"(?m)^name: " + re.escape(NAME.encode()) + rb"$", metadata[1]):
         raise ValueError("新版入口不符合预期")
     if not re.search(rb"(?m)^description: \S", metadata[1]) or b"scripts/sync_github.py" not in updated:
         raise ValueError("新版入口缺少描述或更新步骤")

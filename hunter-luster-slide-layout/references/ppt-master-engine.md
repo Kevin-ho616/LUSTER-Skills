@@ -45,7 +45,7 @@
 
 ## 三、高频工具脚本速查（`ppt-master/scripts/`）
 
-以下脚本均可在任意路线中独立调用（先设置 `SKILL_DIR="<luster-slide-layout 绝对路径>"`、`PY="${SKILL_DIR}/.venv/bin/python"`、`ENGINE_DIR="${SKILL_DIR}/ppt-master"`）：
+以下脚本均可在任意路线中独立调用（先设置 `SKILL_DIR="<hunter-luster-slide-layout 绝对路径>"`、`PY="${SKILL_DIR}/.venv/bin/python"`、`ENGINE_DIR="${SKILL_DIR}/ppt-master"`）：
 
 ```bash
 # 0. 完整性自检（每次启用引擎前运行）
