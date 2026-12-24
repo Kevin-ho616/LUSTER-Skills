@@ -13,7 +13,7 @@
 
 ## Redshift 与 Octane
 
-插件必须在当前 C4D 中成功加载。渲染需要相应的授权与计算设备。已有影棚保留其灯光和采样。新影棚按 `scene_preset`（`catalog_light`、`pure_white`、`showroom_gray`、`dark_drama`、`cinema_promo`、`cleanroom_lab`）自动配置多盏区域灯、85 mm 镜头（或正交相机）和弧形无缝背景。详见 [灯光场景指南](lighting.md)。各引擎的能量单位与色彩管理不同，先检查显示变换和曝光，再微调主光与轮廓光。
+插件必须在当前 C4D 中成功加载。渲染需要相应的授权与计算设备。已有影棚保留其灯光和采样。新影棚按 `scene_preset`（共 19 套，全员影棚级：基础六款 `catalog_light`/`pure_white`/`transparent_png`/`basic_dark_gray`/`dark_drama`/`cinema_promo`；进阶矿物色 `warm_greige`/`glacier_blue`/`basic_black`；材质地面 `showroom_gray`/`micro_cement`/`slate_bench`/`tech_grid`；建筑光影 `cleanroom_lab`/`arch_gobo`/`museum_plinth`；实景工业空间 `cleanroom_env`/`factory_hall`/`optical_darkroom`）自动配置多盏区域灯、85 mm 镜头（或正交相机）、三维建筑布景与弧形无缝背景。详见 [灯光场景指南](lighting.md)。各引擎的能量单位与色彩管理不同，先检查显示变换和曝光，再微调主光与轮廓光。
 
 | 引擎 | 新建材质（90 项预设） | 新建影棚的采样起点 |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ finally:
     sys.path.pop(0)
 ```
 
-- `scene_preset` 可选 `"catalog_light"`（默认柔灰白画册棚）、`"pure_white"`（高调纯白棚）、`"showroom_gray"`（中冷灰微反射展厅棚）、`"dark_drama"`（暗调重工旗舰 KV 棚）、`"cinema_promo"`（商业宣传片冷暖立体棚）、`"cleanroom_lab"`（洁净室平行灯带棚）。
+- `scene_preset` 支持全部 19 套商业影棚级场景预设：基础影棚六款（`"catalog_light"`、`"pure_white"`、`"transparent_png"`、`"basic_dark_gray"`、`"dark_drama"`、`"cinema_promo"`）、进阶矿物色系（`"warm_greige"`、`"glacier_blue"`、`"basic_black"`）、真实材质地面系（`"showroom_gray"`、`"micro_cement"`、`"slate_bench"`、`"tech_grid"`）、建筑光影构图系（`"cleanroom_lab"`、`"arch_gobo"`、`"museum_plinth"`）、实景工业空间系（`"cleanroom_env"`、`"factory_hall"`、`"optical_darkroom"`）。
 - `machine` 可选 `"auto"`、`"general"`、`"inspection"`、`"metrology"`、`"process"`，辅助无命名白模在工作腔基座（黑阳极铝 vs 花岗石）、视窗（烟灰窗 vs 防 UV 琥珀窗/高透推拉门）与执行头之间做精准领域消歧。
 - `coat` 可选 `"auto"`、`"silver_frame"`、`"unibody_white"`、`"silver_white"`（珍珠银白机身）、`"dark_mid"`（浅顶底+石墨深灰中段机身）。传入 `restyle=True` 可替换无贴图的 CAD 粗糙默认材质并保留贴图标识；传入 `ortho=True` 启用正交工程投影。
 - `engine="auto"` 按原工程选择，也可指定 `"standard"`、`"redshift"`、`"octane"`。仅交付工程加 `project_only=True`。

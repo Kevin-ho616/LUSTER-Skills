@@ -1,13 +1,16 @@
 # Hunter Luster Render · 凌云光工业设备渲染
 
-面向通用工业装备、机器视觉与幅面光电检测设备、精密三维与接触量测设备、点胶涂布与激光热压制程装备的商业级三维渲染技能。拿到模型后先理解整机六层空间位置与部件装配拓扑，再按 `A`–`H` 八大类 90 项工业物理材质预设赋予协调统一的整机质感，支持 **6 套深浅色画册、展厅、发布会 KV 与商业宣传片（TVC）灯光场景**。保留原始几何、功能色、铭牌贴图及已精制材质节点。
+面向通用工业装备、机器视觉与幅面光电检测设备、精密三维与接触量测设备、点胶涂布与激光热压制程装备的商业级三维渲染技能。拿到模型后先理解整机六层空间位置与部件装配拓扑，再按 `A`–`H` 八大类 90 项工业物理材质预设赋予协调统一的整机质感，支持 **19 套影棚级场景预设（基础商业影棚六款：浅灰/纯白/透明底 PNG/深灰/黑底旗舰/深蓝 + 四大进阶质感类）**。未指定背景时先列出场景供用户单选或多选套图，出图过程内置**「试渲自检 → 自主精修 → 复检验收」闭环优化机制**，确保交付即成片。保留原始几何、功能色、铭牌贴图及已精制材质节点。
 
 ## 支持的设备谱系与灯光场景
 
 - **四大设备谱系（`--machine`）**：`general`（模块化整线/通用机柜/FFU/三联件）、`inspection`（AOI/点灯/DeMura/线阵相机/幅面镀硬铬镜面导辊/镀金探针）、`metrology`（3D 线激光/花岗岩气浮基座/白陶瓷载台/远心镜头/红宝石接触测针）、`process`（压电点胶阀/防 UV 琥珀窗与三色胶筒/毛细针头/PTFE 铁氟龙/UV 固化与紫铜热压件），默认 `auto` 自动识别。
-- **六套深浅色影棚场景（`--scene`）**：
-  - 浅色系：`catalog_light`（默认柔灰白画册棚）、`pure_white`（纯净高调白底与负补光吸光卡棚，支持 `--transparent` 无白边接地阴影抠图）、`showroom_gray`（中冷灰丝缎微反射展厅棚）、`cleanroom_lab`（现代洁净室平行阵列灯带棚）。
-  - 深色与商业片系：`dark_drama`（暗调重工旗舰发布会 KV 棚）、`cinema_promo`（商业宣传片冷暖微分离立体广告棚）。
+- **十九套商业影棚与空间场景预设（`--scene`）**：
+  - 基础商业影棚六款：`catalog_light`（默认浅灰影棚）、`pure_white`（高调纯白影棚）、`transparent_png`（一键透明底影棚 PNG 带柔和接地影）、`basic_dark_gray`（沉稳深灰丝缎影棚）、`dark_drama`（黑底旗舰追光影棚）、`cinema_promo`（午夜深蓝冷暖商业影棚）。
+  - 一、进阶矿物色与特色调性影棚：`warm_greige`（暖岩灰建筑美学影棚）、`glacier_blue`（冰川浅青蓝光学影棚）、`basic_black`（极简纯黑净底影棚）。
+  - 二、真实材质地面与无缝展厅：`showroom_gray`（中冷石板灰丝缎展厅）、`micro_cement`（微水泥清水混凝土展厅）、`slate_bench`（磨砂暗石板精密台面）、`tech_grid`（极淡工程基准网格地坪）。
+  - 三、建筑光影与几何构图棚：`cleanroom_lab`（洁净室平行长条灯带棚）、`arch_gobo`（建筑百叶斜射光影棚）、`museum_plinth`（极简悬浮展台发布会棚）。
+  - 四、克制虚化的实景工业空间：`cleanroom_env`（无尘车间实景虚化空间）、`factory_hall`（现代智慧工厂展厅空间）、`optical_darkroom`（精密光学暗室实验室）。
 - **整机外观涂装母体（`--coat`）**：`auto`、`silver_frame`（银框白柜）、`unibody_white`（一体折弯白柜）、`silver_white`（珍珠银白圆角罩壳）、`dark_mid`（浅灰白顶底 + 石墨深灰中段机身，自动增强暗窗反射分离度）。
 
 详见 [材质与四大设备谱系规范](references/materials.md) 与 [商业片与深浅色灯光场景指南](references/lighting.md)。
@@ -18,7 +21,7 @@
 
 | 渲染器 | 材质和布光 | 验证范围 |
 | --- | --- | --- |
-| 标准 | GGX 导体/电介质菲涅尔、分级透明件、6 套深浅影棚与屏幕斜反射卡 | C4D 2023.2.2 实际出图通过 |
+| 标准 | GGX 导体/电介质菲涅尔、分级透明件、19 套商业影棚/布景预设与屏幕斜反射卡 | C4D 2023.2.2 实际出图通过 |
 | Redshift | RS Standard Material（90 项预设含专属折射率）、物理区域灯组、无缝弧形背景 | 3.5.14 已生成并重开工程核对节点。测试环境缺渲染授权，未验证成图 |
 | OctaneRender | Universal 材质、Octane LightTag 和工程级 Path Tracing 采样 | 已核对插件参数并模拟测试，未在装有 Octane 的主机上验证工程和成图 |
 
@@ -34,7 +37,7 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 | 本地依赖 | 用途 |
 | --- | --- |
-| Blender 5.x，含 Cycles 和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL，完成空间拓扑赋材质与 6 套影棚渲染，或将 BLEND 转为 FBX |
+| Blender 5.x，含 Cycles 和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL，完成空间拓扑赋材质与 19 套商业影棚/实景空间渲染，或将 BLEND 转为 FBX |
 | Cinema 4D，已用 2023.2.2 桌面版验证 | 读取 C4D、FBX、OBJ、STL，生成可编辑 C4D 工程和静帧 |
 | Python 3，建议 3.9 或以上 | 检查技能更新与共享拓扑规则，仅使用标准库 |
 | FreeCAD 自带的 Python 环境（可选） | 将 STEP/STP 转为保留父级与零件标签的真实尺寸米制 OBJ |

@@ -23,6 +23,7 @@ try:
         GLASS_KEYS,
         MACHINES,
         PRESETS,
+        STUDIO_CATEGORIES,
         STUDIOS,
         TINTABLE_KEYS,
         TRAITS,
@@ -288,6 +289,7 @@ def assign(scene, items, lo, hi, overrides, preview, engine, *, machine="auto", 
 
 def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens, windows, engine, *, scene_preset="catalog_light", coat="auto", ortho=False):
     cfg = STUDIOS[scene_preset]
+    stage_kind = cfg.get("stage")
     group = c.BaseObject(c.Onull)
     group.SetName(RIG)
     scene.InsertObject(group)
@@ -301,18 +303,48 @@ def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens, w
             obj.SetAbsRot(c.utils.VectorToHPB(aim - pos))
         return obj
 
+    def stage_mat(name, color_rgb, *, metal=0.0, rough=.45, emit_lum=0.0):
+        mname = "HLR • Stage • " + name
+        if engine in native.ENGINES:
+            return native.material(scene, engine, mname, color_rgb, metal, rough, 0.0, 1.5)
+        mat = c.BaseMaterial(c.Mmaterial)
+        mat.SetName(mname)
+        mat[c.MATERIAL_COLOR_COLOR] = V(*color_rgb)
+        if emit_lum > 0.0:
+            mat[c.MATERIAL_USE_LUMINANCE] = True
+            mat[c.MATERIAL_LUMINANCE_COLOR] = V(*color_rgb)
+            mat[c.MATERIAL_LUMINANCE_BRIGHTNESS] = emit_lum
+        mat.RemoveReflectionAllLayers()
+        rl = mat.AddReflectionLayer()
+        rid = rl.GetDataID()
+        mat[rid + c.REFLECTION_LAYER_MAIN_DISTRIBUTION] = c.REFLECTION_DISTRIBUTION_GGX
+        mat[rid + c.REFLECTION_LAYER_MAIN_VALUE_ROUGHNESS] = rough
+        mat[rid + c.REFLECTION_LAYER_MAIN_VALUE_REFLECTION] = .75 if metal else .28
+        scene.InsertMaterial(mat)
+        return mat
+
     mid, size = (lo + hi) * .5, hi - lo
     scale = max(size.x, size.y, size.z)
+    plinth_h = .068 * scale if stage_kind == "plinth" else 0.0
+    plinth_pad = .16 * scale if stage_kind == "plinth" else 0.0
+    floor_y = lo.y - plinth_h
     az, el = map(math.radians, (azimuth, elevation))
     up = V(0, 1, 0)
     front = V(math.sin(az), 0, -math.cos(az))
     right = V(math.cos(az), 0, math.sin(az))
+    back = front * -1.0
     direction = front * math.cos(el) + up * math.sin(el)
     vertical = up * math.cos(el) - front * math.sin(el)
     lens = 85.
+    frame_pts = list(points)
+    if stage_kind == "plinth":
+        for px in (lo.x - plinth_pad, hi.x + plinth_pad):
+            for pz in (lo.z - plinth_pad, hi.z + plinth_pad):
+                frame_pts.append(V(px, floor_y, pz))
+                frame_pts.append(V(px, lo.y, pz))
     distance = max(
         (p - mid).Dot(direction) + max(abs((p - mid).Dot(right)), abs((p - mid).Dot(vertical)) * ratio) * 2 * lens / 36 / .87
-        for p in points
+        for p in frame_pts
     )
     camera = add(c.Ocamera, "Camera", mid + direction * distance, mid)
     camera[c.CAMERAOBJECT_APERTURE] = 36.
@@ -325,9 +357,9 @@ def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens, w
 
     tag_id = native.oct_light_id() if engine == "octane" else None
 
-    def add_light(name, x, y, z, w, h, power, tone, shadow=False):
+    def add_light(name, x, y, z, w, h, power, tone, shadow=False, aim=None):
         kind = native.RS_LIGHT if engine == "redshift" else c.Olight
-        obj = add(kind, name, mid + (right * x + front * y + up * z) * scale, mid)
+        obj = add(kind, name, mid + (right * x + front * y + up * z) * scale, mid if aim is None else aim)
         if engine in native.ENGINES:
             native.light(obj, engine, tag_id, w * scale, h * scale, power, tone)
             return
@@ -349,18 +381,92 @@ def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens, w
         add_light(lname, lx, ly, lz, lw, lh, c4d_pow, ltone, lshadow)
     add_light("Reflection", -.87, .55, .08, .35, 1.44, .36 if cfg["dark"] else .29, (.96, .98, 1.))
 
+    # Architectural 3D staging props matching Blender presets.
+    rear_extent = max((p - mid).Dot(back) for p in points)
+    base_origin = V(mid.x, floor_y, mid.z)
+
+    def yaw_c4d(deg):
+        rad = math.radians(deg)
+        ca, sa = math.cos(rad), math.sin(rad)
+        yr = (right * ca + back * sa).GetNormalized()
+        yb = (back * ca - right * sa).GetNormalized()
+        return yr, yb
+
+    def add_stage_box(name, pos, dims, mat, aligned_world=False, basis=None):
+        box = c.BaseObject(c.Ocube)
+        box.SetName("HLR • " + name)
+        box[c.PRIM_CUBE_LEN] = V(*dims)
+        scene.InsertObject(box, parent=group)
+        if aligned_world:
+            box.SetAbsPos(pos)
+        else:
+            br, bb = basis if basis else (right, back)
+            box.SetMg(c.Matrix(pos, br, up, bb))
+        box.MakeTag(c.Ttexture).SetMaterial(mat)
+        return box
+
+    if stage_kind == "plinth":
+        px_len = (hi.x - lo.x) + plinth_pad * 2.0
+        pz_len = (hi.z - lo.z) + plinth_pad * 2.0
+        top_h = .048 * scale
+        neck_h = plinth_h - top_h
+        p_mat = stage_mat("Plinth", (.16, .18, .21), rough=.48)
+        n_mat = stage_mat("Plinth Neck", (.08, .09, .11), rough=.78)
+        g_mat = stage_mat("Plinth Glow", (.82, .90, 1.0), rough=.40, emit_lum=.82)
+        add_stage_box("Plinth Top", V(mid.x, lo.y - top_h * .5, mid.z), (px_len, top_h, pz_len), p_mat, aligned_world=True)
+        add_stage_box("Plinth Neck", V(mid.x, floor_y + neck_h * .5, mid.z), (max(.05 * scale, px_len - .13 * scale), neck_h, max(.05 * scale, pz_len - .13 * scale)), n_mat, aligned_world=True)
+        add_stage_box("Plinth Glow", V(mid.x, floor_y + neck_h - .005 * scale, mid.z), (max(.06 * scale, px_len - .115 * scale), .005 * scale, max(.06 * scale, pz_len - .115 * scale)), g_mat, aligned_world=True)
+        wall_d = max(2.05 * scale, rear_extent + 1.45 * scale)
+        r_mat = stage_mat("Backdrop Rib", (.15, .17, .21), metal=.68, rough=.40)
+        for idx_r in range(-10, 11):
+            add_stage_box(
+                f"Backdrop Rib {idx_r + 11:02d}",
+                base_origin + right * ((idx_r + .38) * .28 * scale) + back * wall_d + up * (2.0 * scale),
+                (.055 * scale, 4.2 * scale, .11 * scale),
+                r_mat,
+            )
+    elif stage_kind == "cleanroom_env":
+        cr_r, cr_b = yaw_c4d(10.0)
+        wall_d = max(2.35 * scale, rear_extent + 1.75 * scale)
+        w_origin = base_origin + back * wall_d
+        w_mat = stage_mat("Cleanroom Wall", (.70, .74, .79), rough=.44)
+        t_mat = stage_mat("Cleanroom Trim", (.78, .81, .84), metal=.80, rough=.30)
+        win_mat = stage_mat("Cleanroom Glass", (.66, .74, .82), rough=.18, emit_lum=.46)
+        add_stage_box("Cleanroom Wall", w_origin + cr_b * (.06 * scale) + up * (1.85 * scale), (14.0 * scale, 3.8 * scale, .10 * scale), w_mat, basis=(cr_r, cr_b))
+        add_stage_box("Cleanroom Rail", w_origin + cr_b * (-.015 * scale) + up * (.42 * scale), (14.0 * scale, .055 * scale, .04 * scale), t_mat, basis=(cr_r, cr_b))
+        add_stage_box("Cleanroom Window", w_origin + cr_b * (-.005 * scale) + up * (1.05 * scale), (12.0 * scale, .78 * scale, .025 * scale), win_mat, basis=(cr_r, cr_b))
+        for mx in (-4.0, -2.35, -.75, .95, 2.65, 4.35):
+            add_stage_box(f"Cleanroom Mullion {mx:+.2f}", w_origin + cr_r * (mx * scale) + cr_b * (-.022 * scale) + up * (1.05 * scale), (.045 * scale, .82 * scale, .045 * scale), t_mat, basis=(cr_r, cr_b))
+    elif stage_kind == "factory_hall":
+        fh_r, fh_b = yaw_c4d(16.0)
+        wall_d = max(2.85 * scale, rear_extent + 2.2 * scale)
+        w_origin = base_origin + back * wall_d
+        dado_mat = stage_mat("Factory Dado", (.54, .57, .61), rough=.52)
+        col_mat = stage_mat("Factory Column", (.46, .49, .53), metal=.58, rough=.36)
+        cur_mat = stage_mat("Factory Curtain", (.74, .80, .86), rough=.24, emit_lum=.58)
+        stripe_mat = stage_mat("Factory Aisle", (.32, .44, .56), rough=.44)
+        add_stage_box("Factory Dado", w_origin + fh_b * (.06 * scale) + up * (.305 * scale), (16.0 * scale, .61 * scale, .12 * scale), dado_mat, basis=(fh_r, fh_b))
+        add_stage_box("Factory Curtain", w_origin + fh_b * (.10 * scale) + up * (2.43 * scale), (16.0 * scale, 3.6 * scale, .06 * scale), cur_mat, basis=(fh_r, fh_b))
+        for idx_c, cx in enumerate((-2.05, 1.85)):
+            add_stage_box(f"Factory Column {idx_c + 1}", w_origin + fh_r * (cx * scale) + fh_b * (-.26 * scale) + up * (2.1 * scale), (.24 * scale, 4.2 * scale, .24 * scale), col_mat, basis=(fh_r, fh_b))
+        stripe_d = max(1.25 * scale, rear_extent + .68 * scale)
+        add_stage_box("Factory Aisle", base_origin + back * stripe_d + up * (.0006 * scale), (15.0 * scale, .001 * scale, .040 * scale), stripe_mat, basis=(fh_r, fh_b))
+    elif stage_kind == "gobo":
+        add_light("Gobo sun", -2.55, 1.10, 2.25, .16, .16, 1.10, (1.0, .945, .865), True)
+
     if engine in native.ENGINES:
-        native.sweep(
-            scene,
-            group,
-            engine,
-            V(mid.x, lo.y, mid.z),
-            scale,
-            right,
-            front,
-            sweep_rgb=cfg["c4d_sweep_rgb"],
-            sweep_rough=cfg["floor_rough"],
-        )
+        if not cfg.get("transparent"):
+            native.sweep(
+                scene,
+                group,
+                engine,
+                V(mid.x, floor_y, mid.z),
+                scale,
+                right,
+                front,
+                sweep_rgb=cfg["c4d_sweep_rgb"],
+                sweep_rough=cfg["floor_rough"],
+            )
         return
 
     refl_targets = screens or (windows if (cfg["dark"] or coat == "dark_mid") else [])
@@ -399,8 +505,10 @@ def studio(scene, lo, hi, points, ratio, azimuth, elevation, preview, screens, w
 
     f_tone, f_lum, sky_lum = cfg["c4d_floor_lum"]
     sw_rgb = V(*cfg["c4d_sweep_rgb"])
+    if cfg.get("transparent"):
+        return
     for kind, name, tone, lum in ((c.Ofloor, "Sweep", f_tone, f_lum), (c.Osky, "Sky", 0., sky_lum)):
-        obj = add(kind, name, V(mid.x, lo.y, mid.z))
+        obj = add(kind, name, V(mid.x, floor_y, mid.z))
         mat = c.BaseMaterial(c.Mmaterial)
         mat.SetName(obj.GetName())
         mat[c.MATERIAL_USE_REFLECTION] = cfg["floor_coat"] > 0 and kind == c.Ofloor
@@ -541,6 +649,10 @@ def run(
     rd[c.RDATA_AAMAXLEVEL] = c.RDATA_AAMAXLEVEL_2 if preview else c.RDATA_AAMAXLEVEL_4
     rd[c.RDATA_FORMAT] = c.FILTER_PNG
     rd[c.RDATA_FORMATDEPTH] = c.RDATA_FORMATDEPTH_16
+    use_transparent = bool(STUDIOS[scene_preset].get("transparent"))
+    rd[c.RDATA_ALPHACHANNEL] = use_transparent
+    if hasattr(c, "RDATA_STRAIGHTALPHA"):
+        rd[c.RDATA_STRAIGHTALPHA] = use_transparent
     rd[c.RDATA_RENDERREGION] = False
     rd[c.RDATA_MULTIPASS_ENABLE] = False
     rd[c.RDATA_MULTIPASS_SAVEIMAGE] = False
@@ -552,6 +664,7 @@ def run(
         source=scene.GetDocumentName(),
         engine=engine,
         scene=scene_preset,
+        scene_category=STUDIOS[scene_preset]["category"],
         scene_label=STUDIOS[scene_preset]["label"],
         machine=detected_machine,
         coat=coat,
@@ -579,7 +692,7 @@ def run(
         raise RuntimeError("Check linked assets in the saved project")
     if engine in native.ENGINES:
         names = {r["material"] for r in rows if r["preset"] != "KEEP"}
-        if not keep_studio:
+        if not keep_studio and not use_transparent:
             names.add("HLR • Sweep")
         native.verify(saved, engine, names)
 
@@ -593,7 +706,7 @@ def run(
     if project_only:
         print("HLR", engine, scene_preset, "project only", out)
         return
-    bmp = c.bitmaps.MultipassBitmap(w, h, c.COLORMODE_RGBw)
+    bmp = c.bitmaps.MultipassBitmap(w, h, c.COLORMODE_RGBAw if use_transparent else c.COLORMODE_RGBw)
     status = c.documents.RenderDocument(saved, saved.GetActiveRenderData().GetData(), bmp, c.RENDERFLAGS_EXTERNAL)
     if status != c.RENDERRESULT_OK:
         record("render_failed")
