@@ -35,14 +35,14 @@ description: Hunter Luster Render｜凌云光工业设备渲染。用户提供�
    - `lower_bay`（下部电控气动仓：深灰喷塑焊接方钢底架、伺服电机、气源三联件与透明滤杯、工控机与配电端子）；
    - `base_support`（底部接地支撑层：承重不锈钢调平脚杯、微悬空万向脚轮、一体式福马轮）。
 2. **识别四大工业设备谱系（`--machine`）与整机涂装母体（`--coat`）**：对照 [材质、设备谱系与空间拓扑规范](references/materials.md) 判定机型属于 `general`（通用工业与模块化连线）、`inspection`（AOI/点灯/DeMura/幅面镀硬铬镜面导辊检测）、`metrology`（3D 线激光/花岗岩基座/白陶瓷载台/远心镜头/红宝石接触测针量测）或 `process`（点胶喷射阀/防 UV 琥珀窗与三色胶筒/无色高透前推拉门/PTFE 铁氟龙/UV 固化与紫铜热压制程）。按需选配 `silver_frame`（银框白柜）、`unibody_white`（一体白柜）、`silver_white`（珍珠银白圆角罩壳）或 `dark_mid`（浅顶底+石墨深灰中段机身）。
-3. **全机协调赋材质与原资产保护**：严格遵循“外亮内暗、大面柔哑、小件锐亮、功能色克制点睛”秩序。已有贴图、复杂着色节点、品牌丝印铭牌（`A06.keep`）及真实功能色自动保留；无材质白模、泥模占位材质与无意义 CAD 随机色自动按语义词库 + 六层空间共生拓扑赋予 `A`–`H` 共 90 项精密物理材质（详见 [脚本预设](scripts/finishes.py)）。若源 CAD 导出带有粗糙的未贴图默认金属/塑料槽，可加 `--restyle` 统一升级为凌云光标准工业质感（仍自动保护贴图与铭牌）。必要时在临时副本隐藏外板核查内腔光学/执行头位置后恢复可见性，单一熔合无分区网格可先用 `--split` 按连通零件拆分。
+3. **全机协调赋材质与原资产保护**：严格遵循“外亮内暗、大面柔哑、小件锐亮、功能色克制点睛”秩序。已有真实贴图（`TEX_IMAGE`）、精制着色节点、有真实材质的品牌丝印铭牌（`A06.keep`）及功能色自动保留；若 3D 标识/丝印网格本身无材质或仅带空白泥模占位槽，自动按语义补全高质感丝印/铭牌材质，杜绝面板残留白泥字块。无材质白模、泥模占位材质与无意义 CAD 随机色自动按语义词库 + 六层空间共生拓扑赋予 `A`–`H` 共 90 项精密物理材质（含阳极氧化铝 $\text{Al}_2\text{O}_3$ 透明微膜层、定向抗混叠拉丝微粗糙度与观察窗透明阴影直通通道，详见 [脚本预设](scripts/finishes.py)）。若源 CAD/DCC 导出带有粗糙的未贴图程序节点或默认金属/塑料槽，加 `--restyle` 即可统一升级为凌云光标准工业质感（仍 100% 自动保护所有图像贴图与精制铭牌）。必要时在临时副本隐藏外板核查内腔光学/执行头位置后恢复可见性，单一熔合无分区网格可先用 `--split` 按连通零件拆分。
 
 ## 第二步：选配场景预设（基础商业影棚十一款 + 四大进阶质感类，共 24 套）
 
 按用户选定的场景调用 `--scene`，**所有预设均按商业影棚级明亮通透标准配置光比、轮廓护边与接地层次**（详见 [商业片、材质展厅与实景空间灯光场景指南](references/lighting.md)）：
 
 - **基础商业影棚十一款（日常高频必选）**：
-  - `catalog_light`（默认·浅灰影棚）：柔冷浅灰无缝商业影棚，纯漫射地面零杂乱倒影，脚底短实接触影，画册与官网主力。
+  - `catalog_light`（默认·浅灰影棚）：清透柔冷浅灰无缝商业影棚（`#D8DDE4 ~ #E4E8EE`），纯漫射地面零杂乱倒影 + 轻量化双侧负补光黑卡勾勒银铝框，脚底短实接触影，画册与官网主力。
   - `pure_white`（纯白影棚）：高调纯白净底商业影棚，内置隐藏式**双侧负补光吸光黑卡（Negative Fill）**防银铝与镀铬件泛白。
   - `basic_warm_white`（暖白象牙影棚）：柔暖奶油/象牙白商业影棚（`#EFECE6 ~ #F8F5EF`），去冷硬感，高端画册亲和质感。
   - `basic_silver_satin`（亮银白倒影影棚）：高调亮银白无缝棚配细腻丝缎微反射地面（`R 0.22`），映出底框柔和倒影，发布会白底大片经典。
@@ -78,20 +78,20 @@ description: Hunter Luster Render｜凌云光工业设备渲染。用户提供�
 **核心原则：在把最终成图交给用户之前，必须先由自己扮演商业三维美术指导执行「试渲 → 视觉+数据自检 → 主动修瑕疵 → 复检确认 → 终稿交付」闭环，严禁把未核查或带明显光影、材质、构图硬伤的直出图丢给用户等对方挑错。**
 
 ### 执行路径
-- **Blender（Cycles 5.x，默认主力路径）**：使用独立后台进程执行 [Blender 渲染脚本](scripts/render.py)。STEP/STP 先用 FreeCAD 自带 Python 运行 [STEP 转换脚本](scripts/step_to_obj.py) 转为保留父级标签的米制 Z-up OBJ 并核对零件完整性。
+- **Blender（Cycles 5.x，默认主力路径，自动启用 Metal / OptiX / CUDA / HIP GPU 硬件加速）**：使用独立后台进程执行 [Blender 渲染脚本](scripts/render.py)（内置三路光程分离世界天幕、3D 羽化高光柔光卡、地坪漫射串色隔离、高弹射防火点纯净降噪与渲染后 `qa_metrics` 色阶自动质检；支持 `--samples` 自定义采样、`--cpu` 强制 CPU 调试）。STEP/STP 先用 FreeCAD 自带 Python 运行 [STEP 转换脚本](scripts/step_to_obj.py) 转为高精度曲面细分、保留父级标签的米制 Z-up OBJ（导入后无自定义法线的折面网格自动按 `32°` 锐边阈值平滑圆柱与圆角）。
 
     BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
     /Applications/FreeCAD.app/Contents/Resources/bin/python -B "$S/scripts/step_to_obj.py" "$MODEL" "$JOB/assembly.obj"
     "$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/scripts/render.py" -- "$MODEL" "$JOB/proof_r1" --scene cinema_promo --machine auto --coat auto --preview --width 960
 
-- **Cinema 4D（标准 / Redshift / Octane）**：用户指定 C4D、Redshift、Octane、交付 `.c4d` 可编辑工程或输入 `.c4d` 时，按 [Cinema 4D 操作指南](references/cinema4d.md) 执行 [C4D 渲染脚本](scripts/render_c4d.py) 与 [原生渲染器适配脚本](scripts/hlr_native.py)。默认 `--engine auto`，指定第三方引擎用 `--engine redshift` 或 `--engine octane`，支持全部 24 套 `--scene` 及 `--machine`、`--coat`、`--restyle`、`--ortho` 与 `--project-only`。若把 `.blend` 转交 C4D，先用 [FBX 导出脚本](scripts/blend_to_fbx.py) 导出纯设备副本。只有 `parts.json` 状态为 `rendered` 且视觉核查过实际 PNG 才作为成图交付。
+- **Cinema 4D（标准 / Redshift / Octane）**：用户指定 C4D、Redshift、Octane、交付 `.c4d` 可编辑工程或输入 `.c4d` 时，按 [Cinema 4D 操作指南](references/cinema4d.md) 执行 [C4D 渲染脚本](scripts/render_c4d.py) 与 [原生渲染器适配脚本](scripts/hlr_native.py)。默认 `--engine auto`，指定第三方引擎用 `--engine redshift` 或 `--engine octane`，支持全部 24 套 `--scene` 及 `--machine`、`--coat`、`--restyle`、`--ortho`、`--transparent`、`--lens` 与 `--project-only`。若把 `.blend` 转交 C4D，先用 [FBX 导出脚本](scripts/blend_to_fbx.py) 导出纯设备副本。只有 `parts.json` 状态为 `rendered` 且视觉核查过实际 PNG 才作为成图交付。
 
 ### 自主自检与闭环精修流程（强制执行）
 
-1. **第一轮快速试渲（Preview Proof）**：先以 `--preview --width 960`（多场景套图时可同时试渲代表场景）出小样，同时生成 `parts.json` 与 `studio.blend`/`studio.c4d`。
-2. **双维度主动自检（看成图 + 查 `parts.json` + 核色阶）**：
+1. **第一轮快速试渲（Preview Proof）**：先以 `--preview --width 960`（多场景套图时可同时试渲代表场景）出小样，同时生成带自动量化质检 `qa_metrics` 的 `parts.json` 与 `studio.blend`/`studio.c4d`。
+2. **双维度主动自检（看成图 + 查 `parts.json` 的 `qa_metrics` 与 `review`）**：
    - **材质与部件准确性**：核对 `parts.json` 的 `zone_counts`、`zone`、`preset` 与 `review` 列表，并肉眼核查成图——开放工位前门是否该用高透 `B01.clear`、量测基座是否为花岗石 `F06`、特殊测针/胶筒/铭牌丝印（`KEEP`）或金属高光件有无误判成塑料或泥模。
-   - **光影与高光瑕疵**：检查暗色/展台地面角落与展台顶面有无刺眼的偏轴灯箱反光斑（Glare Hotspot）；检查深色/纯黑背景下的黑色顶柜、塔灯帽与底框是否融黑缺轮廓护边；检查浅色/建筑棚受光大白板 sRGB 均值是否偏灰或过曝（必须稳在 `205–230`）；检查深色舱门观察窗与熄屏显示器是否切出清晰灰白反光带（反差反转）。
+   - **亮度、金属质感与纯净度瑕疵**：结合 `parts.json["qa_metrics"]`（`bg_top_srgb`、`bg_bottom_srgb`、`center_p80_srgb`、`center_p95_srgb`、`warnings`）与肉眼审片——检查主受光大白板 sRGB 均值是否明亮通透（稳在 **`212–234`**，3/4 侧立面白板保持 **`188–208`** 干净立体转折，不发灰不偏蓝黄串色）；检查阳极铝框、不锈钢脚杯、导轨与 CNC 铝块是否呈现“锐亮银白高光带 + 深冷灰金属暗芯”的高反差金属阶调；检查钣金与暗腔表面是否纯净零颗粒脏斑、暗色/展台地面有无偏轴反光斑、深色背景顶柜与塔灯帽是否护边清晰、观察窗与熄屏是否切出利落灰白斜反光带。
    - **构图、布景与纹理可读性**：检查塔灯、脚杯、展台底边与外伸键鼠托盘有无裁切；检查实景立柱/窗框是否恰好插在设备头顶形成视觉穿帮（Tangent）；检查 `arch_gobo` 斜影是否干净柔和不切花屏幕、背景不过亮反客为主；检查 `micro_cement`/`slate_bench`/`tech_grid`/`optical_darkroom` 的地面纹理是否清晰可读且远端无摩尔纹；检查 `transparent_png` 四角 Alpha 为 `0` 且脚底阴影自然无白边；检查实景景深是否保住设备本体 100% 锐利。
    - **大批量自检提速**：一次套渲多张图（如 4 张以上）时，优先委派只读视觉复核子智能体批量审片并返回逐图问题清单，避免刷爆主会话上下文。
 3. **发现瑕疵立刻自主修正（闭环 1–2 轮小样，修完必须复看）**：
@@ -105,7 +105,7 @@ description: Hunter Luster Render｜凌云光工业设备渲染。用户提供�
 ## 第四步：终稿验收标准与规范交付
 
 1. **机位、接地与构图**：指定原镜头时 Blender 用 `--keep-camera`、C4D 用 `--keep-studio`。新建英雄机位默认 85 mm 中长焦、`--azimuth 31 --elevation 11`（整线鸟瞰可抬至 `elevation 26~35`，宣传片力量感视角可压至 `elevation 4~6`）。检查四周留白、塔灯顶端、悬浮展台底边（`museum_plinth`）、外探键鼠托盘与输送线尾端不裁切；**承重调平脚杯或福马轮底垫紧咬地面（或展台顶面）带短实接触暗影，旁侧悬空万向脚轮保持真实离地间隙且无假黑斑**。
-2. **浅色与建筑材质棚白漆控制与金属防泛白**：在 `catalog_light`、`pure_white`、`basic_warm_white`、`basic_silver_satin`、`transparent_png`、`basic_mid_gray`、`warm_greige`、`glacier_blue`、`showroom_gray`、`micro_cement`、`tech_grid`、`cleanroom_lab`、`arch_gobo`、`cleanroom_env`、`factory_hall` 下，分区抽检顶盖、主受光白门、侧封板与下柜（避开铭牌与窄高光）。按 8 位成图 sRGB 均值，主受光大白板控制在 **`205–230`**，折弯 R 角保留 `1–2 px` 连续柔亮线，顶置白色 FFU 与背景边界清楚不融边；银色铝型材、镀铬杆与镜面导辊呈现清晰明暗金属条带。
-3. **深色、科技蓝青、展台与暗室场景色准及暗窗反转**：在 `basic_dark_gray`、`dark_drama`、`basic_royal_blue`、`cinema_promo`、`basic_deep_teal`、`basic_black`、`slate_bench`、`museum_plinth`、`optical_darkroom` 或 `--coat dark_mid` 下，主受光白漆色相纯净中性（严禁泛蓝紫塑料感）；双侧与顶部冷银轮廓光连续勾勒外框、塔灯帽与散热鳍片；**深色舱门观察窗与熄屏显示器借斜向反射旗板切出清晰冷灰白斜反射带（反差反转），暗色地面无偏轴反光斑**。
+2. **浅色与建筑材质棚白漆通透控制与金属高反差质感**：在 `catalog_light`、`pure_white`、`basic_warm_white`、`basic_silver_satin`、`transparent_png`、`basic_mid_gray`、`warm_greige`、`glacier_blue`、`showroom_gray`、`micro_cement`、`tech_grid`、`cleanroom_lab`、`arch_gobo`、`cleanroom_env`、`factory_hall` 下，分区抽检顶盖、主受光白门、侧封板与下柜（避开铭牌与窄高光）。按 8 位成图 sRGB 均值，主受光大白板控制在 **`212–234`**、侧立面白板稳在 **`188–208`**（明亮通透零灰闷），折弯 R 角保留 `1–2 px` 连续柔亮线，顶置白色 FFU 与天地无缝渐变背景边界清楚不融边；银色铝型材、车削不锈钢脚杯、镀铬杆与镜面导辊借羽化高光柔光卡与负补光黑卡呈现锐利高反差铂金级金属条带。
+3. **深色、科技蓝青、展台与暗室场景主体通透色准及暗窗反转**：在 `basic_dark_gray`、`dark_drama`、`basic_royal_blue`、`cinema_promo`、`basic_deep_teal`、`basic_black`、`slate_bench`、`museum_plinth`、`optical_darkroom` 或 `--coat dark_mid` 下，坚持“暗场亮主体”，主受光白板达 **`210–228`** 且色相纯净中性（地坪漫射串色隔离确保白门零泛蓝紫或泛黄）；双侧与顶部冷银轮廓光连续勾勒外框、塔灯帽与散热鳍片；**深色舱门观察窗与熄屏显示器借多目标斜向反射旗板切出清晰冷灰白斜反射带（反差反转），暗色地面无偏轴反光斑与天顶断层**。
 4. **100% 细节质检**：工作腔消光黑后壁压暗吸光，前排五轴 CNC 喷砂银铝支架、导轨亮线、圆柱转盘、镀膜镜片、红宝石测针或琥珀点胶筒层次分明。100% 放大核查门缝、丝印铭牌、玻璃厚度边缘、紧固件高光与暗腔降噪，排除几何穿插、火点、抠图锯齿与贴图丢失。
 5. **规范交付与自检汇报**：交付最终成图（`render.png`）、可重开编辑的工程文件（`studio.blend` 或 `studio.c4d`）、空间与材质清单（`parts.json`）及项目映射（`overrides.json`），并向用户简明汇报：整机空间分区与设备谱系、选用的场景预设、**本轮自主试渲自检发现并已自动优化的材质/光影/布景问题**，以及任何待用户拍板的保留项。

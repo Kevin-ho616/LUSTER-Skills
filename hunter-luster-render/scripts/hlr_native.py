@@ -56,9 +56,9 @@ def configure(rd, engine, preview, keep):
     if keep:
         return
     if engine == "redshift":
-        vp[c.REDSHIFT_RENDERER_UNIFIED_MIN_SAMPLES] = 4 if preview else 16
-        vp[c.REDSHIFT_RENDERER_UNIFIED_MAX_SAMPLES] = 64 if preview else 256
-        vp[c.REDSHIFT_RENDERER_UNIFIED_ADAPTIVE_ERROR_THRESHOLD] = .04 if preview else .01
+        vp[c.REDSHIFT_RENDERER_UNIFIED_MIN_SAMPLES] = 8 if preview else 24
+        vp[c.REDSHIFT_RENDERER_UNIFIED_MAX_SAMPLES] = 96 if preview else 384
+        vp[c.REDSHIFT_RENDERER_UNIFIED_ADAPTIVE_ERROR_THRESHOLD] = .025 if preview else .006
     else:
         enable = getattr(c, "VP_KERNEL_ENABLE", 1005)
         if vp[enable] is None:
@@ -71,14 +71,26 @@ def configure(rd, engine, preview, keep):
             vp[enable] = original
             return "保留 Octane 原有采样，请检查 Path Tracing 与最大采样数。"
         oct_value(vp, "SET_KERNEL_TYPE", 3001, getattr(c, "VP_PTKERNEL", 2))
-        oct_value(vp, "SET_PATHTRACE_MAXSAMPLES", 3063, 128 if preview else 1024)
+        oct_value(vp, "SET_PATHTRACE_MAXSAMPLES", 3063, 192 if preview else 1280)
 
 
 def linear(color):
     return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in (color[0], color[1], color[2]))
 
 
-def redshift(scene, name, rgb, metal, rough, trans, ior=1.5):
+def _set_rs_port(surface, key, value, required=True):
+    port = surface.GetInputs().FindChild(STANDARD + "." + key)
+    if port.IsNullValue():
+        if required:
+            raise RuntimeError("Redshift 缺少端口 " + key)
+        return
+    if hasattr(port, "SetPortValue"):
+        port.SetPortValue(value)
+    else:
+        port.SetDefaultValue(value)
+
+
+def redshift(scene, name, rgb, metal, rough, trans, ior=1.5, coat=None, emit=0.0):
     import maxon
     mat = c.BaseMaterial(c.Mmaterial)
     mat.SetName(name)
@@ -99,13 +111,13 @@ def redshift(scene, name, rgb, metal, rough, trans, ior=1.5):
         surface = graph.AddChild(maxon.Id(), maxon.Id(STANDARD))
         output = graph.AddChild(maxon.Id(), maxon.Id(OUTPUT))
         for key, value in values.items():
-            port = surface.GetInputs().FindChild(STANDARD + "." + key)
-            if port.IsNullValue():
-                raise RuntimeError("Redshift 缺少端口 " + key)
-            if hasattr(port, "SetPortValue"):
-                port.SetPortValue(value)
-            else:
-                port.SetDefaultValue(value)
+            _set_rs_port(surface, key, value, required=True)
+        if coat:
+            _set_rs_port(surface, "coat_weight", float(coat[0]), required=False)
+            _set_rs_port(surface, "coat_roughness", float(coat[1]), required=False)
+        if emit > 0:
+            _set_rs_port(surface, "emission_color", color, required=False)
+            _set_rs_port(surface, "emission_weight", float(emit), required=False)
         port = surface.GetOutputs().FindChild(STANDARD + ".outcolor")
         port.Connect(output.GetInputs().FindChild(OUTPUT + ".surface"))
         txn.Commit()
@@ -126,7 +138,7 @@ def oct_value(node, symbol, fallback, value):
         raise RuntimeError("Octane 参数回读失败 " + symbol)
 
 
-def octane(scene, name, rgb, metal, rough, trans, ior=1.5):
+def octane(scene, name, rgb, metal, rough, trans, ior=1.5, coat=None, emit=0.0):
     mat = c.BaseMaterial(OCT_MATERIAL)
     mat.SetName(name)
     scene.InsertMaterial(mat)
@@ -144,9 +156,9 @@ def octane(scene, name, rgb, metal, rough, trans, ior=1.5):
     return mat
 
 
-def material(scene, engine, name, color, metal, rough, trans=0., ior=1.5):
+def material(scene, engine, name, color, metal, rough, trans=0., ior=1.5, coat=None, emit=0.0):
     builder = redshift if engine == "redshift" else octane
-    return builder(scene, name, linear(color), float(metal), rough, trans, ior)
+    return builder(scene, name, linear(color), float(metal), rough, trans, ior, coat=coat, emit=emit)
 
 
 def oct_light_id():
@@ -179,7 +191,7 @@ def light(obj, engine, tag_id, w, h, power, tint):
         obj[c.REDSHIFT_LIGHT_PHYSICAL_AREA_VISIBLE_IN_RENDER] = False
         obj[c.REDSHIFT_LIGHT_PHYSICAL_COLOR] = c.Vector(*tint)
         obj[c.REDSHIFT_LIGHT_PHYSICAL_UNITSTYPE] = c.REDSHIFT_LIGHT_UNITSTYPE_IMAGE
-        obj[c.REDSHIFT_LIGHT_PHYSICAL_INTENSITY] = power * 5.
+        obj[c.REDSHIFT_LIGHT_PHYSICAL_INTENSITY] = power * 5.4
     else:
         obj[c.LIGHT_TYPE] = c.LIGHT_TYPE_AREA
         obj[c.LIGHT_AREADETAILS_SIZEX] = w
@@ -188,12 +200,12 @@ def light(obj, engine, tag_id, w, h, power, tint):
         tag = obj.MakeTag(tag_id)
         oct_value(tag, "LIGHTTAG_USELIGHT_PARAMS", 1160, True)
         oct_value(tag, "LIGHTTAG_SURFACE_BRIGHTNESS", 1166, True)
-        oct_value(tag, "LIGHTTAG_POWER", 1151, power * 24.)
+        oct_value(tag, "LIGHTTAG_POWER", 1151, power * 26.)
         oct_value(tag, "LIGHTTAG_VIS_CAM", 1163, False)
         oct_value(tag, "LIGHTTAG_DOUBLE_SIDED", 1172, True)
 
 
-def sweep(scene, group, engine, base, scale, right, front, sweep_rgb=(.81, .83, .86), sweep_rough=.72):
+def sweep(scene, group, engine, base, scale, right, front, sweep_rgb=(.85, .87, .90), sweep_rough=.72):
     profile = [(-6., 0.)]
     for i in range(17):
         angle = i * math.pi / 32

@@ -21,6 +21,7 @@ from finishes import (
     TINTABLE_KEYS,
     TRAITS,
     analyze_assembly,
+    fallback_badge_preset,
     is_placeholder_name,
     named,
     normal,
@@ -42,6 +43,8 @@ parser.add_argument("--coat", choices=COATS, default="auto")
 parser.add_argument("--restyle", action="store_true")
 parser.add_argument("--ortho", action="store_true")
 parser.add_argument("--transparent", action="store_true")
+parser.add_argument("--cpu", action="store_true")
+parser.add_argument("--samples", type=int)
 parser.add_argument("--lens", type=float, default=85.0)
 parser.add_argument("--exposure", type=float)
 parser.add_argument("--azimuth", type=float, default=31.0)
@@ -91,10 +94,47 @@ if args.split:
     bpy.ops.mesh.separate(type="LOOSE")
     bpy.ops.object.mode_set(mode="OBJECT")
 
+LEGACY_STUDIO_RX = (
+    "cyclorama", "backdrop", "negfill", "negative fill", "reflection flag",
+    "shadow catcher", "studio floor", "studio sweep", "studio bg",
+    "无缝背景", "背景布", "摄影棚", "反光旗板", "负补光", "吸光黑卡",
+)
+
+
+def is_legacy_studio_mesh(o):
+    if o.library:
+        return False
+    if o.name.startswith(("HLR ", "HLR •")):
+        return True
+    if getattr(o, "is_shadow_catcher", False) or not getattr(o, "visible_camera", True):
+        return True
+    texts = [normal(o.name)] + [normal(s.material.name) for s in o.material_slots if s and s.material]
+    return any(tok in t for t in texts for tok in LEGACY_STUDIO_RX)
+
+
+for o in list(scene.objects):
+    if o.type == "MESH" and is_legacy_studio_mesh(o):
+        o.hide_render = True
+        o.hide_set(True)
+
 bpy.context.view_layer.update()
-objs = [o for o in scene.objects if o.type == "MESH" and len(o.data.polygons)]
+objs = [o for o in scene.objects if o.type == "MESH" and len(o.data.polygons) and not o.name.startswith(("HLR ", "HLR •"))]
 if not objs:
     raise ValueError("No mesh solids")
+
+# Upgrade raw faceted CAD imports (OBJ/STL or unsmoothed solids without custom split normals)
+# so cylinders, rollers, lens barrels, and corner fillets render silky-smooth while >32° chamfers stay razor-sharp.
+smoothed_meshes = set()
+for o in objs:
+    me = o.data
+    if me in smoothed_meshes or me.library or me.has_custom_normals:
+        continue
+    smoothed_meshes.add(me)
+    sample_n = min(64, len(me.polygons))
+    if ext in (".obj", ".stl") or not any(me.polygons[k].use_smooth for k in range(sample_n)):
+        me.shade_smooth()
+        if hasattr(me, "set_sharp_from_angle"):
+            me.set_sharp_from_angle(angle=math.radians(32.0))
 
 
 def bounds(points):
@@ -119,7 +159,7 @@ palette = {
     "yellow": "EBB91E",
     "blue": "205B9B",
     "black": "252933",
-    "white": "E7E9E9",
+    "white": "ECEEF0",
 }
 aliases = {"红": "red", "绿": "green", "橙": "amber", "黄": "yellow", "蓝": "blue", "黑": "black", "白": "white"}
 
@@ -160,10 +200,15 @@ def material(key, tint=""):
         mat.use_nodes = True
     tree = mat.node_tree
     bs = tree.nodes.get("Principled BSDF")
+    out_node = tree.nodes.get("Material Output")
     base_rgba = tint if isinstance(tint, tuple) else srgb(tint or color)
     mat.diffuse_color = bs.inputs["Base Color"].default_value = base_rgba
     bs.inputs["Roughness"].default_value = rough
     bs.inputs["Metallic"].default_value = metal
+
+    spec_tint = trait.get("spec_tint")
+    if spec_tint and "Specular Tint" in bs.inputs:
+        bs.inputs["Specular Tint"].default_value = (*spec_tint, 1.0)
 
     trans = trait.get("trans", 0.0)
     if trans > 0:
@@ -174,59 +219,139 @@ def material(key, tint=""):
     if coat:
         bs.inputs["Coat Weight"].default_value = coat[0]
         bs.inputs["Coat Roughness"].default_value = coat[1]
+        if trait.get("coat_ior") and "Coat IOR" in bs.inputs:
+            bs.inputs["Coat IOR"].default_value = trait["coat_ior"]
 
+    finish = trait.get("finish", "")
     aniso = trait.get("aniso", 0.0)
     if aniso and "Anisotropic" in bs.inputs:
         bs.inputs["Anisotropic"].default_value = aniso
+        if "Tangent" in bs.inputs:
+            tn = tree.nodes.new("ShaderNodeTangent")
+            tn.location = (-520, -80)
+            tn.direction_type = "RADIAL"
+            tn.axis = "Z"
+            tree.links.new(tn.outputs["Tangent"], bs.inputs["Tangent"])
+        if finish == "brushed" and "Anisotropic Rotation" in bs.inputs:
+            bs.inputs["Anisotropic Rotation"].default_value = .25
 
     emit = trait.get("emit", 0.0)
     if emit > 0 and (key != "B06" or tint):
         bs.inputs["Emission Color"].default_value = base_rgba
         bs.inputs["Emission Strength"].default_value = emit
 
+    # Purity-first surface micro-finish: avoids sub-pixel Nyquist normal-bump glitter that darkens paint/aluminum
+    # and pollutes OpenImageDenoise normal passes.
+    if finish == "powder":
+        if "Diffuse Roughness" in bs.inputs:
+            bs.inputs["Diffuse Roughness"].default_value = .10
+    elif finish in ("brushed", "turned"):
+        coord = tree.nodes.new("ShaderNodeTexCoord")
+        mp = tree.nodes.new("ShaderNodeMapping")
+        noise = tree.nodes.new("ShaderNodeTexNoise")
+        rng = tree.nodes.new("ShaderNodeMapRange")
+        coord.location = (-980, -280)
+        mp.location = (-780, -280)
+        noise.location = (-560, -280)
+        rng.location = (-360, -280)
+        mp.inputs["Scale"].default_value = (1.0, 1.0, 22.0) if finish == "turned" else (14.0, 14.0, 1.4)
+        noise.inputs["Scale"].default_value = 95.0 / scale
+        noise.inputs["Detail"].default_value = 3.0
+        noise.inputs["Roughness"].default_value = .55
+        rng.clamp = True
+        rng.inputs[1].default_value = .25
+        rng.inputs[2].default_value = .75
+        rng.inputs[3].default_value = max(.06, rough - .028)
+        rng.inputs[4].default_value = min(.45, rough + .032)
+        tree.links.new(coord.outputs["Object"], mp.inputs["Vector"])
+        tree.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
+        tree.links.new(noise.outputs["Fac"], rng.inputs[0])
+        tree.links.new(rng.outputs[0], bs.inputs["Roughness"])
+    elif finish == "sandblast":
+        coord = tree.nodes.new("ShaderNodeTexCoord")
+        noise = tree.nodes.new("ShaderNodeTexNoise")
+        rng = tree.nodes.new("ShaderNodeMapRange")
+        coord.location = (-860, -280)
+        noise.location = (-640, -280)
+        rng.location = (-420, -280)
+        noise.inputs["Scale"].default_value = 320.0 / scale
+        noise.inputs["Detail"].default_value = 2.5
+        rng.clamp = True
+        rng.inputs[1].default_value = .25
+        rng.inputs[2].default_value = .75
+        rng.inputs[3].default_value = max(.12, rough - .018)
+        rng.inputs[4].default_value = min(.45, rough + .020)
+        tree.links.new(coord.outputs["Object"], noise.inputs["Vector"])
+        tree.links.new(noise.outputs["Fac"], rng.inputs[0])
+        tree.links.new(rng.outputs[0], bs.inputs["Roughness"])
+
     bump_kind = trait.get("bump")
-    if bump_kind:
+    if bump_kind == "granite":
         coord = tree.nodes.new("ShaderNodeTexCoord")
         noise = tree.nodes.new("ShaderNodeTexNoise")
         bump = tree.nodes.new("ShaderNodeBump")
+        rng = tree.nodes.new("ShaderNodeMapRange")
         coord.location = (-980, -300)
         noise.location = (-760, -300)
         bump.location = (-470, -240)
-        if bump_kind == "fine_pearl":
-            noise.inputs["Scale"].default_value = 3200 / scale
-            noise.inputs["Detail"].default_value = 2
-            bump.inputs["Strength"].default_value = .042
-            bump.inputs["Distance"].default_value = scale * .00002
-        elif bump_kind == "sandblast":
-            noise.inputs["Scale"].default_value = 2500 / scale
-            noise.inputs["Detail"].default_value = 3
-            bump.inputs["Strength"].default_value = .065
-            bump.inputs["Distance"].default_value = scale * .000026
-        elif bump_kind == "granite":
-            noise.inputs["Scale"].default_value = 2200 / scale
-            noise.inputs["Detail"].default_value = 6
-            noise.inputs["Roughness"].default_value = .65
-            bump.inputs["Strength"].default_value = .04
-            bump.inputs["Distance"].default_value = scale * .000022
-            rng = tree.nodes.new("ShaderNodeMapRange")
-            rng.location = (-470, -450)
-            rng.inputs[1].default_value = .25
-            rng.inputs[2].default_value = .75
-            rng.inputs[3].default_value = max(.18, rough - .06)
-            rng.inputs[4].default_value = min(.55, rough + .08)
-            tree.links.new(noise.outputs["Fac"], rng.inputs[0])
-            tree.links.new(rng.outputs[0], bs.inputs["Roughness"])
-        else:
-            noise.inputs["Scale"].default_value = 1800 / scale
-            noise.inputs["Detail"].default_value = 2
-            bump.inputs["Strength"].default_value = .08
-            bump.inputs["Distance"].default_value = scale * .000034
+        rng.location = (-470, -450)
+        noise.inputs["Scale"].default_value = 720.0 / scale
+        noise.inputs["Detail"].default_value = 5.0
+        noise.inputs["Roughness"].default_value = .62
+        bump.inputs["Strength"].default_value = .022
+        bump.inputs["Distance"].default_value = scale * .00002
+        rng.clamp = True
+        rng.inputs[1].default_value = .25
+        rng.inputs[2].default_value = .75
+        rng.inputs[3].default_value = max(.16, rough - .05)
+        rng.inputs[4].default_value = min(.48, rough + .07)
         tree.links.new(coord.outputs["Object"], noise.inputs["Vector"])
+        tree.links.new(noise.outputs["Fac"], rng.inputs[0])
+        tree.links.new(rng.outputs[0], bs.inputs["Roughness"])
         tree.links.new(noise.outputs["Fac"], bump.inputs["Height"])
         tree.links.new(bump.outputs["Normal"], bs.inputs["Normal"])
 
+    # Architectural transparent shadow pass for observation windows & optical glass:
+    # lets studio Key & Work lights illuminate internal CNC aluminum cavities cleanly without caustic fireflies.
+    shadow_pass = trait.get("shadow_pass", 0.0)
+    if trans > 0 and shadow_pass > 0 and out_node is not None:
+        lp = tree.nodes.new("ShaderNodeLightPath")
+        tr_bsdf = tree.nodes.new("ShaderNodeBsdfTransparent")
+        mix_sh = tree.nodes.new("ShaderNodeMixShader")
+        lp.location = (120, 260)
+        tr_bsdf.location = (120, 100)
+        mix_sh.location = (340, 220)
+        out_node.location = (540, 220)
+        sh_rgb = tuple(min(1.0, shadow_pass * (.52 + .48 * c)) for c in base_rgba[:3]) + (1.0,)
+        tr_bsdf.inputs["Color"].default_value = sh_rgb
+        tree.links.new(lp.outputs["Is Shadow Ray"], mix_sh.inputs[0])
+        tree.links.new(bs.outputs["BSDF"], mix_sh.inputs[1])
+        tree.links.new(tr_bsdf.outputs["BSDF"], mix_sh.inputs[2])
+        tree.links.new(mix_sh.outputs["Shader"], out_node.inputs["Surface"])
+
     cache[key, tint] = mat
     return mat
+
+
+def _tree_has_image(tree, visited=None):
+    if not tree:
+        return False
+    if visited is None:
+        visited = set()
+    if tree in visited:
+        return False
+    visited.add(tree)
+    for n in tree.nodes:
+        if n.type == "TEX_IMAGE" and getattr(n, "image", None) is not None:
+            return True
+        if n.type == "GROUP" and getattr(n, "node_tree", None) is not None:
+            if _tree_has_image(n.node_tree, visited):
+                return True
+    return False
+
+
+def has_image_texture(m):
+    return bool(m and _tree_has_image(m.node_tree))
 
 
 def has_custom_graph(m):
@@ -235,14 +360,32 @@ def has_custom_graph(m):
     return any(n.type not in ("OUTPUT_MATERIAL", "BSDF_PRINCIPLED") for n in m.node_tree.nodes)
 
 
+def has_meaningful_badge_material(m):
+    if not m:
+        return False
+    if m.name.startswith("HLR • ") or has_image_texture(m) or has_custom_graph(m):
+        return True
+    if not is_placeholder_name(m.name):
+        return True
+    node = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if m.node_tree else None
+    c = tuple(node.inputs["Base Color"].default_value[:3]) if node else tuple(m.diffuse_color[:3])
+    if max(c) - min(c) > .08 or not (.55 <= sum(c) / 3.0 <= .86):
+        return True
+    return False
+
+
 def protected(m, restyle=False):
     if not m:
         return False
     if m.name.startswith("HLR • "):
         return True
+    if has_image_texture(m):
+        return True
+    if restyle:
+        return False
     if has_custom_graph(m):
         return True
-    if restyle or is_placeholder_name(m.name):
+    if is_placeholder_name(m.name):
         return False
     if m.node_tree:
         for n in m.node_tree.nodes:
@@ -372,7 +515,12 @@ for obj, i, slot, token, label, parents, a, b, original, mname, sem_key, sem_rea
     is_non_placeholder_custom = bool(original and not is_placeholder_name(mname) and not args.restyle)
 
     if key == "A06.keep":
-        key, reason, confidence = "KEEP", "保护原有标识", "保留"
+        if has_meaningful_badge_material(original):
+            key, reason, confidence = "KEEP", "保护原有标识", "保留"
+        else:
+            key = fallback_badge_preset(label + " " + mname)
+            candidate = key
+            reason, confidence = "无原材质标识自动补全丝印铭牌", "高"
     elif is_prot:
         key, reason, confidence = "KEEP", "保留已有精制材质 / " + reason, "保留"
     elif confidence in ("空间推断", "父级推断") and is_non_placeholder_custom:
@@ -419,21 +567,6 @@ if set(overrides) - seen:
     raise ValueError("Unmatched overrides: " + str(set(overrides) - seen))
 
 review_ids = [r["id"] for r in rows if not r["hidden"] and r["confidence"] in ("空间推断", "父级推断", "待复核", "低")]
-report = dict(
-    source=src.name,
-    scene=args.scene,
-    scene_category=STUDIOS[args.scene]["category"],
-    scene_label=STUDIOS[args.scene]["label"],
-    machine=detected_machine,
-    coat=args.coat,
-    objects=len(objs),
-    slots=len(rows),
-    bounds=[list(lo), list(hi)],
-    zone_counts=dict(sorted((z, sum(1 for r in rows if r["zone"] == z)) for z in set(r["zone"] for r in rows))),
-    review=review_ids,
-    parts=rows,
-)
-(out / "parts.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
 # Build isolated studio lighting & environment according to selected preset.
 cfg = STUDIOS[args.scene]
@@ -447,21 +580,67 @@ for ob in scene.objects:
     if ob.type == "LIGHT" and not ob.library:
         ob.hide_render = True
 
-world = bpy.data.worlds.new("HLR Studio • " + args.scene)
-if world.node_tree is None:
-    world.use_nodes = True
-bg_node = world.node_tree.nodes.get("Background")
-bg_node.inputs[0].default_value = (*cfg["world_color"], 1.0)
-bg_node.inputs[1].default_value = cfg["world_strength"]
-scene.world = world
+
+def enable_gpu(scn):
+    if args.cpu:
+        scn.cycles.device = "CPU"
+        return False, "CPU"
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        for dt in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):
+            try:
+                prefs.compute_device_type = dt
+                prefs.get_devices()
+                gpus = [d for d in prefs.devices if d.type != "CPU"]
+                if gpus:
+                    for d in prefs.devices:
+                        d.use = (d.type != "CPU")
+                    scn.cycles.device = "GPU"
+                    return True, f"{dt}:{gpus[0].name}"
+            except Exception:
+                continue
+    except Exception:
+        pass
+    scn.cycles.device = "CPU"
+    return False, "CPU"
+
 
 r = scene.render
 r.engine = "CYCLES"
-scene.cycles.samples = 16 if args.preview else (220 if cfg["dark"] else (180 if stage_kind else 160))
+use_gpu, device_label = enable_gpu(scene)
+if args.samples:
+    target_samples = args.samples
+elif args.preview:
+    target_samples = 48 if use_gpu else 24
+elif cfg["dark"] or stage_kind:
+    target_samples = 384 if use_gpu else 240
+else:
+    target_samples = 320 if use_gpu else 192
+
+scene.cycles.samples = target_samples
 scene.cycles.use_denoising = True
-scene.cycles.adaptive_threshold = .04 if args.preview else (.007 if cfg["dark"] else .009)
-scene.cycles.max_bounces = 10
-scene.cycles.transmission_bounces = 8
+if hasattr(scene.cycles, "denoiser"):
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+if hasattr(scene.cycles, "denoising_input_passes"):
+    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+if hasattr(scene.cycles, "denoising_prefilter"):
+    scene.cycles.denoising_prefilter = "FAST" if args.preview else "ACCURATE"
+if hasattr(scene.cycles, "denoising_quality"):
+    scene.cycles.denoising_quality = "BALANCED" if args.preview else "HIGH"
+scene.cycles.adaptive_threshold = .016 if args.preview else (.0040 if (cfg["dark"] or stage_kind) else .0045)
+scene.cycles.max_bounces = 12
+scene.cycles.diffuse_bounces = 5
+scene.cycles.glossy_bounces = 8
+scene.cycles.transmission_bounces = 10
+if hasattr(scene.cycles, "transparent_max_bounces"):
+    scene.cycles.transparent_max_bounces = 12
+scene.cycles.sample_clamp_direct = 0.0
+scene.cycles.sample_clamp_indirect = 5.0 if args.preview else 7.5
+if hasattr(scene.cycles, "blur_glossy"):
+    scene.cycles.blur_glossy = .35
+if hasattr(scene.cycles, "filter_width"):
+    scene.cycles.filter_width = 1.22
+
 r.use_compositing = False
 r.use_sequencer = False
 r.use_border = False
@@ -470,6 +649,7 @@ r.resolution_percentage = 100
 r.image_settings.file_format = "PNG"
 r.image_settings.color_mode = "RGBA" if use_transparent else "RGB"
 r.image_settings.color_depth = "8" if args.preview else "16"
+r.dither_intensity = 0.0 if (use_transparent or not args.preview) else .35
 r.filepath = str(out / "render.png")
 
 scene.view_settings.view_transform = "Khronos PBR Neutral"
@@ -544,6 +724,103 @@ def add_box(name, pos, dims, rot, mat, bevel=0.0):
     return ob
 
 
+# 3-Way Light-Path Separated World Environment:
+# - Camera/Transmission rays see a seamless horizon-to-zenith studio backdrop gradient (zero top-dark ceiling drop).
+# - Diffuse GI rays receive clean, low-saturation neutral fill (preventing blue/warm color casts on white paint).
+# - Glossy rays receive a clean zenith-to-horizon studio specular sky fill so metal faces never reflect dead 0.0 void.
+world = bpy.data.worlds.new("HLR Studio • " + args.scene)
+if world.node_tree is None:
+    world.use_nodes = True
+wtree = world.node_tree
+wtree.nodes.clear()
+w_out = wtree.nodes.new("ShaderNodeOutputWorld")
+w_out.location = (620, 120)
+w_lp = wtree.nodes.new("ShaderNodeLightPath")
+w_lp.location = (-460, 380)
+w_tc = wtree.nodes.new("ShaderNodeTexCoord")
+w_tc.location = (-920, -40)
+w_sep = wtree.nodes.new("ShaderNodeSeparateXYZ")
+w_sep.location = (-720, -40)
+wtree.links.new(w_tc.outputs["Generated"], w_sep.inputs["Vector"])
+
+w_cam_mr = wtree.nodes.new("ShaderNodeMapRange")
+w_cam_mr.interpolation_type = "SMOOTHSTEP"
+w_cam_mr.clamp = True
+w_cam_mr.location = (-500, -20)
+w_cam_mr.inputs[1].default_value = .49
+w_cam_mr.inputs[2].default_value = .72
+w_cam_mr.inputs[3].default_value = 0.0
+w_cam_mr.inputs[4].default_value = 1.0
+wtree.links.new(w_sep.outputs["Z"], w_cam_mr.inputs[0])
+
+bg_hor = cfg.get("bg_horizon", tuple(v * cfg["world_strength"] for v in cfg["world_color"]))
+bg_zen = cfg.get("bg_zenith", bg_hor)
+w_cam_col = mix_rgba(wtree, (-260, -20), w_cam_mr.outputs[0], (*bg_hor, 1.0), (*bg_zen, 1.0))
+bg_cam = wtree.nodes.new("ShaderNodeBackground")
+bg_cam.location = (-40, -20)
+bg_cam.inputs[1].default_value = 1.0
+wtree.links.new(w_cam_col, bg_cam.inputs[0])
+
+wc = cfg["world_color"]
+wc_lum = .2126 * wc[0] + .7152 * wc[1] + .0722 * wc[2]
+wc_clean = tuple(.62 * c + .38 * wc_lum for c in wc)
+bg_diff = wtree.nodes.new("ShaderNodeBackground")
+bg_diff.location = (-40, 160)
+bg_diff.inputs[0].default_value = (*wc_clean, 1.0)
+bg_diff.inputs[1].default_value = cfg["world_strength"] * 1.12
+
+w_spec_mr = wtree.nodes.new("ShaderNodeMapRange")
+w_spec_mr.interpolation_type = "SMOOTHSTEP"
+w_spec_mr.clamp = True
+w_spec_mr.location = (-500, -240)
+w_spec_mr.inputs[1].default_value = .50
+w_spec_mr.inputs[2].default_value = .88
+w_spec_mr.inputs[3].default_value = 0.0
+w_spec_mr.inputs[4].default_value = 1.0
+wtree.links.new(w_sep.outputs["Z"], w_spec_mr.inputs[0])
+
+spec_rig = cfg.get("spec_rig", 1.1)
+if cfg["dark"]:
+    sp_hor = tuple(max(.008, v * .80) for v in bg_hor)
+    sp_zen = (.045 * spec_rig, .052 * spec_rig, .064 * spec_rig)
+else:
+    sp_hor = tuple(min(1.0, .50 * v + .12) for v in bg_hor)
+    sp_zen = (.74 * spec_rig, .77 * spec_rig, .82 * spec_rig)
+w_spec_col = mix_rgba(wtree, (-260, -240), w_spec_mr.outputs[0], (*sp_hor, 1.0), (*sp_zen, 1.0))
+bg_spec = wtree.nodes.new("ShaderNodeBackground")
+bg_spec.location = (-40, -240)
+bg_spec.inputs[1].default_value = 1.0
+wtree.links.new(w_spec_col, bg_spec.inputs[0])
+
+# Glossy-only mask (exclude transmission rays looking straight through clear glass onto dark backgrounds).
+w_gloss_only = wtree.nodes.new("ShaderNodeMath")
+w_gloss_only.operation = "SUBTRACT"
+w_gloss_only.use_clamp = True
+w_gloss_only.location = (-200, 320)
+wtree.links.new(w_lp.outputs["Is Glossy Ray"], w_gloss_only.inputs[0])
+wtree.links.new(w_lp.outputs["Is Transmission Ray"], w_gloss_only.inputs[1])
+
+w_cam_or_tr = wtree.nodes.new("ShaderNodeMath")
+w_cam_or_tr.operation = "MAXIMUM"
+w_cam_or_tr.use_clamp = True
+w_cam_or_tr.location = (-200, 460)
+wtree.links.new(w_lp.outputs["Is Camera Ray"], w_cam_or_tr.inputs[0])
+wtree.links.new(w_lp.outputs["Is Transmission Ray"], w_cam_or_tr.inputs[1])
+
+w_mix_spec = wtree.nodes.new("ShaderNodeMixShader")
+w_mix_spec.location = (180, 100)
+wtree.links.new(w_gloss_only.outputs[0], w_mix_spec.inputs[0])
+wtree.links.new(bg_diff.outputs["Background"], w_mix_spec.inputs[1])
+wtree.links.new(bg_spec.outputs["Background"], w_mix_spec.inputs[2])
+
+w_mix_cam = wtree.nodes.new("ShaderNodeMixShader")
+w_mix_cam.location = (400, 120)
+wtree.links.new(w_cam_or_tr.outputs[0], w_mix_cam.inputs[0])
+wtree.links.new(w_mix_spec.outputs["Shader"], w_mix_cam.inputs[1])
+wtree.links.new(bg_cam.outputs["Background"], w_mix_cam.inputs[2])
+wtree.links.new(w_mix_cam.outputs["Shader"], w_out.inputs["Surface"])
+scene.world = world
+
 frame_corners = list(corners)
 if stage_kind == "plinth":
     for px in (lo.x - plinth_pad, hi.x + plinth_pad):
@@ -617,9 +894,122 @@ def softbox(name, x, y, z, w, h, power, tone, spread_deg=None, aim=None):
 for lname, lx, ly, lz, lw, lh, lpow, _c4d_pow, ltone, _sh in cfg["lights"]:
     sp = None
     low_n = lname.lower()
-    if cfg["dark"] and any(t in low_n for t in ("rim", "kicker", "spot")):
-        sp = 74.0 if "spot" in low_n else 82.0
+    if cfg["dark"] and any(t in low_n for t in ("rim", "kicker", "spot", "strip")):
+        sp = 70.0 if ("spot" in low_n or "strip" in low_n) else 78.0
     softbox(lname, lx, ly, lz, lw, lh, lpow, ltone, spread_deg=sp)
+
+
+# Feathered, single-sided Glossy-Only Studio Specular Softbox Cards:
+# wrap aluminum extrusions, turned stainless feet, CNC chamfers, and chrome rollers in crisp platinum-grade
+# studio reflections without brightening dark obsidian floors or altering diffuse white-paint exposure.
+def _above_floor_mask(st, sgeom):
+    """Return 0.0 for glossy rays originating on the studio floor (z_origin ~ floor_z), 1.0 for equipment surfaces."""
+    slp = st.nodes.new("ShaderNodeLightPath")
+    slp.location = (-560, 420)
+    sp_pos = st.nodes.new("ShaderNodeSeparateXYZ")
+    sp_pos.location = (-560, 260)
+    sp_inc = st.nodes.new("ShaderNodeSeparateXYZ")
+    sp_inc.location = (-560, 120)
+    st.links.new(sgeom.outputs["Position"], sp_pos.inputs["Vector"])
+    st.links.new(sgeom.outputs["Incoming"], sp_inc.inputs["Vector"])
+    z_orig = st.nodes.new("ShaderNodeMath")
+    z_orig.operation = "MULTIPLY_ADD"
+    z_orig.location = (-360, 340)
+    st.links.new(slp.outputs["Ray Length"], z_orig.inputs[0])
+    st.links.new(sp_inc.outputs["Z"], z_orig.inputs[1])
+    st.links.new(sp_pos.outputs["Z"], z_orig.inputs[2])
+    z_mr = st.nodes.new("ShaderNodeMapRange")
+    z_mr.interpolation_type = "SMOOTHSTEP"
+    z_mr.clamp = True
+    z_mr.location = (-160, 360)
+    z_mr.inputs[1].default_value = floor_z + .025 * scale
+    z_mr.inputs[2].default_value = floor_z + .14 * scale
+    z_mr.inputs[3].default_value = 0.0
+    z_mr.inputs[4].default_value = 1.0
+    st.links.new(z_orig.outputs[0], z_mr.inputs[0])
+    return z_mr.outputs[0]
+
+
+def make_feathered_spec_mat(name, strength, rgb_col=(.97, .985, 1.0)):
+    sm = bpy.data.materials.new("HLR • " + name)
+    if sm.node_tree is None:
+        sm.use_nodes = True
+    st = sm.node_tree
+    st.nodes.clear()
+    sout = st.nodes.new("ShaderNodeOutputMaterial")
+    sout.location = (560, 120)
+    stc = st.nodes.new("ShaderNodeTexCoord")
+    stc.location = (-680, -60)
+    sgrad = st.nodes.new("ShaderNodeTexGradient")
+    sgrad.gradient_type = "QUADRATIC_SPHERE"
+    sgrad.location = (-320, -60)
+    smp = st.nodes.new("ShaderNodeMapping")
+    smp.location = (-500, -60)
+    smp.inputs["Location"].default_value = (-1.0, -1.0, 0.0)
+    smp.inputs["Scale"].default_value = (2.0, 2.0, 1.0)
+    st.links.new(stc.outputs["Generated"], smp.inputs["Vector"])
+    st.links.new(smp.outputs["Vector"], sgrad.inputs["Vector"])
+
+    sgeom = st.nodes.new("ShaderNodeNewGeometry")
+    sgeom.location = (-760, 240)
+    sfront = st.nodes.new("ShaderNodeMath")
+    sfront.operation = "SUBTRACT"
+    sfront.use_clamp = True
+    sfront.inputs[0].default_value = 1.0
+    sfront.location = (-160, 160)
+    st.links.new(sgeom.outputs["Backfacing"], sfront.inputs[1])
+
+    z_mask = _above_floor_mask(st, sgeom)
+    sf1 = st.nodes.new("ShaderNodeMath")
+    sf1.operation = "MULTIPLY"
+    sf1.use_clamp = True
+    sf1.location = (20, 140)
+    st.links.new(sgrad.outputs["Fac"], sf1.inputs[0])
+    st.links.new(sfront.outputs[0], sf1.inputs[1])
+
+    sfac = st.nodes.new("ShaderNodeMath")
+    sfac.operation = "MULTIPLY"
+    sfac.use_clamp = True
+    sfac.location = (160, 200)
+    st.links.new(sf1.outputs[0], sfac.inputs[0])
+    st.links.new(z_mask, sfac.inputs[1])
+
+    sem = st.nodes.new("ShaderNodeEmission")
+    sem.location = (140, 20)
+    sem.inputs["Color"].default_value = (*rgb_col, 1.0)
+    sem.inputs["Strength"].default_value = strength
+    str_b = st.nodes.new("ShaderNodeBsdfTransparent")
+    str_b.location = (140, -100)
+    smix = st.nodes.new("ShaderNodeMixShader")
+    smix.location = (360, 120)
+    st.links.new(sfac.outputs[0], smix.inputs[0])
+    st.links.new(str_b.outputs["BSDF"], smix.inputs[1])
+    st.links.new(sem.outputs["Emission"], smix.inputs[2])
+    st.links.new(smix.outputs["Shader"], sout.inputs["Surface"])
+    return sm
+
+
+def add_glossy_card(name, pos, w_s, h_s, aim_pt, mat, roll_z=0.0):
+    cmesh = bpy.data.meshes.new(name)
+    cbm = bmesh.new()
+    bmesh.ops.create_grid(cbm, x_segments=1, y_segments=1, size=.5)
+    bmesh.ops.scale(cbm, vec=Vector((w_s * scale, h_s * scale, 1.0)), verts=cbm.verts)
+    cbm.to_mesh(cmesh)
+    cbm.free()
+    cob = add(name, cmesh, pos)
+    cob.rotation_euler = (aim_pt - pos).to_track_quat("Z", "Y").to_euler()
+    if roll_z:
+        cob.rotation_euler.rotate_axis("Z", roll_z)
+    cob.visible_camera = cob.visible_diffuse = cob.visible_shadow = False
+    cob.visible_transmission = cob.visible_volume_scatter = False
+    cob.data.materials.append(mat)
+    return cob
+
+
+spec_s = cfg.get("spec_rig", 1.1)
+spec_strip_mat = make_feathered_spec_mat("studio spec strip", 1.55 * spec_s)
+add_glossy_card("Spec Strip L", mid + scale * (-1.46 * right + .64 * front + Vector((0, 0, .48))), .38, 1.62, mid, spec_strip_mat)
+add_glossy_card("Spec Strip R", mid + scale * (1.48 * right + .36 * front + Vector((0, 0, .48))), .34, 1.58, mid, spec_strip_mat)
 
 # Glossy-only negative-fill absorbing flags preserve dark-and-silver metallic contrast in bright studios.
 if cfg["neg_fill"]:
@@ -627,58 +1017,113 @@ if cfg["neg_fill"]:
     if neg_mat.node_tree is None:
         neg_mat.use_nodes = True
     neg_bs = neg_mat.node_tree.nodes.get("Principled BSDF")
-    neg_bs.inputs["Base Color"].default_value = (.035, .04, .05, 1.0)
-    neg_bs.inputs["Roughness"].default_value = .88
-    for side, sx in (("L", -1.75), ("R", 1.75)):
-        bpy.ops.mesh.primitive_plane_add(
-            size=scale * 1.45,
-            location=mid + scale * (sx * right + .18 * front + Vector((0, 0, .12))),
+    neg_bs.inputs["Base Color"].default_value = (.018, .021, .028, 1.0)
+    neg_bs.inputs["Roughness"].default_value = .92
+    neg_x = cfg.get("neg_fill_x", 1.54)
+    for side, sx in (("L", -neg_x), ("R", neg_x)):
+        add_glossy_card(
+            "Negative fill " + side,
+            mid + scale * (sx * right + .02 * front + Vector((0, 0, .14))),
+            1.40,
+            1.52,
+            mid,
+            neg_mat,
         )
-        flag = bpy.context.object
-        flag.name = "HLR Negative fill " + side
-        flag.rotation_euler = (mid - flag.location).to_track_quat("Z", "Y").to_euler()
-        flag.visible_camera = flag.visible_diffuse = flag.visible_shadow = False
-        flag.visible_transmission = flag.visible_volume_scatter = False
-        flag.data.materials.append(neg_mat)
 
-# Glossy-only reflection flag angled for crisp 45-degree HMI screen or dark-cabinet window reflection.
-refl_targets = screens or (windows if (cfg["dark"] or args.coat == "dark_mid") else [])
-if refl_targets:
-    _, pos, sz = max(refl_targets, key=lambda item: item[0])
+# Glossy-only crisp 45-degree softbox reflection flags for HMI screens AND primary dark-cabinet windows.
+# Invisible to floor glossy rays via exact ray-origin Z masking so floors never suffer off-axis glare patches.
+def make_screen_flag_mat(name, strength, rgb_col=(.95, .975, 1.0)):
+    fm = bpy.data.materials.new("HLR • " + name)
+    if fm.node_tree is None:
+        fm.use_nodes = True
+    ft = fm.node_tree
+    ft.nodes.clear()
+    fout = ft.nodes.new("ShaderNodeOutputMaterial")
+    fout.location = (560, 120)
+    ftc = ft.nodes.new("ShaderNodeTexCoord")
+    ftc.location = (-560, -80)
+    fsep = ft.nodes.new("ShaderNodeSeparateXYZ")
+    fsep.location = (-360, -80)
+    fmr = ft.nodes.new("ShaderNodeMapRange")
+    fmr.interpolation_type = "SMOOTHSTEP"
+    fmr.clamp = True
+    fmr.location = (-140, -80)
+    fmr.inputs[1].default_value = 0.0
+    fmr.inputs[2].default_value = .92
+    fmr.inputs[3].default_value = 1.0
+    fmr.inputs[4].default_value = .22
+    ft.links.new(ftc.outputs["Generated"], fsep.inputs["Vector"])
+    ft.links.new(fsep.outputs["X"], fmr.inputs[0])
+
+    fgeom = ft.nodes.new("ShaderNodeNewGeometry")
+    fgeom.location = (-760, 240)
+    z_mask = _above_floor_mask(ft, fgeom)
+
+    fem = ft.nodes.new("ShaderNodeEmission")
+    fem.location = (140, 20)
+    fem.inputs["Color"].default_value = (*rgb_col, 1.0)
+    fmul = ft.nodes.new("ShaderNodeMath")
+    fmul.operation = "MULTIPLY"
+    fmul.inputs[1].default_value = strength
+    fmul.location = (60, -60)
+    ft.links.new(fmr.outputs[0], fmul.inputs[0])
+    ft.links.new(fmul.outputs[0], fem.inputs["Strength"])
+
+    ftr = ft.nodes.new("ShaderNodeBsdfTransparent")
+    ftr.location = (140, -120)
+    fmix = ft.nodes.new("ShaderNodeMixShader")
+    fmix.location = (360, 120)
+    ft.links.new(z_mask, fmix.inputs[0])
+    ft.links.new(ftr.outputs["BSDF"], fmix.inputs[1])
+    ft.links.new(fem.outputs["Emission"], fmix.inputs[2])
+    ft.links.new(fmix.outputs["Shader"], fout.inputs["Surface"])
+    return fm
+
+
+refl_candidates = []
+for sc_item in sorted(screens, key=lambda item: item[0], reverse=True):
+    if len(refl_candidates) >= 3:
+        break
+    if all((sc_item[1] - prev[1][1]).length > .18 * scale for prev in refl_candidates):
+        refl_candidates.append((f"Screen{len(refl_candidates) + 1}", sc_item))
+if windows and (cfg["dark"] or args.coat == "dark_mid" or not screens):
+    best_win = max(windows, key=lambda item: item[0])
+    if all((best_win[1] - prev[1][1]).length > .28 * scale for prev in refl_candidates):
+        refl_candidates.append(("Window", best_win))
+
+for idx_rf, (rf_tag, (_, pos, sz)) in enumerate(refl_candidates):
     axis = min(range(3), key=lambda j: sz[j])
     eye = (cam.location - pos).normalized()
     ray = -eye
     ray[axis] = eye[axis]
-    if abs(eye[axis]) > .28:
-        span = max(sz) * 1.65
+    if abs(eye[axis]) > .22:
+        world_span = max(max(sz) * scale * 2.85, .52 * scale)
         rotation = (-ray).to_track_quat("Z", "Y")
-        bpy.ops.mesh.primitive_plane_add(
-            size=span,
-            location=pos + ray * scale * 1.55 + rotation @ Vector((span * .49, 0, 0)),
+        flag_pos = pos + ray * scale * 1.35 + rotation @ Vector((world_span * .42, 0, 0))
+        cardmat = make_screen_flag_mat(
+            f"glossy reflection {idx_rf + 1}",
+            cfg["flag_strength"] + (.65 if args.coat == "dark_mid" and not cfg["dark"] else 0.0),
         )
-        card = bpy.context.object
-        card.name = "HLR Reflection flag"
+        card = add_glossy_card(f"Reflection flag {rf_tag}", flag_pos, world_span / scale, world_span / scale, pos, cardmat)
         card.rotation_euler = rotation.to_euler()
         card.rotation_euler.rotate_axis("Z", .40)
-        card.visible_camera = card.visible_diffuse = card.visible_shadow = False
-        card.visible_transmission = card.visible_volume_scatter = False
-        cardmat = bpy.data.materials.new("HLR • glossy reflection")
-        if cardmat.node_tree is None:
-            cardmat.use_nodes = True
-        lightshader = cardmat.node_tree.nodes.get("Principled BSDF")
-        lightshader.inputs["Emission Color"].default_value = (.94, .97, 1.0, 1.0)
-        boost = .65 if args.coat == "dark_mid" and not cfg["dark"] else 0.0
-        lightshader.inputs["Emission Strength"].default_value = cfg["flag_strength"] + boost
-        card.data.materials.append(cardmat)
 
-bpy.ops.mesh.primitive_plane_add(size=scale * 110, location=(mid.x, mid.y, floor_z))
-floor = bpy.context.object
+if use_transparent:
+    bpy.ops.mesh.primitive_circle_add(vertices=64, radius=.5, fill_type="NGON", location=(mid.x, mid.y, floor_z))
+    floor = bpy.context.object
+    sc_sx = (hi.x - lo.x) + .34 * scale
+    sc_sy = (hi.y - lo.y) + .34 * scale
+    floor.scale = (sc_sx, sc_sy, 1.0)
+else:
+    bpy.ops.mesh.primitive_plane_add(size=scale * 110, location=(mid.x, mid.y, floor_z))
+    floor = bpy.context.object
 floor.name = "HLR Sweep"
 fmat = bpy.data.materials.new("HLR • floor " + args.scene)
 if fmat.node_tree is None:
     fmat.use_nodes = True
 ftree = fmat.node_tree
 fbs = ftree.nodes.get("Principled BSDF")
+f_out = ftree.nodes.get("Material Output")
 f_base_rgba = (*cfg["floor_base"], 1.0)
 fbs.inputs["Base Color"].default_value = f_base_rgba
 fbs.inputs["Roughness"].default_value = .88 if use_transparent else cfg["floor_rough"]
@@ -688,7 +1133,43 @@ if cfg["floor_coat"] > 0 and not use_transparent:
 
 if use_transparent:
     floor.is_shadow_catcher = True
+    if "Alpha" in fbs.inputs:
+        sc_tc = ftree.nodes.new("ShaderNodeTexCoord")
+        sc_mp = ftree.nodes.new("ShaderNodeMapping")
+        sc_mp.inputs["Location"].default_value = (-1.0, -1.0, 0.0)
+        sc_mp.inputs["Scale"].default_value = (2.0, 2.0, 1.0)
+        sc_len = ftree.nodes.new("ShaderNodeVectorMath")
+        sc_len.operation = "LENGTH"
+        sc_mr = ftree.nodes.new("ShaderNodeMapRange")
+        sc_mr.interpolation_type = "SMOOTHSTEP"
+        sc_mr.clamp = True
+        sc_mr.inputs[1].default_value = .68
+        sc_mr.inputs[2].default_value = .98
+        sc_mr.inputs[3].default_value = 1.0
+        sc_mr.inputs[4].default_value = 0.0
+        ftree.links.new(sc_tc.outputs["Generated"], sc_mp.inputs["Vector"])
+        ftree.links.new(sc_mp.outputs["Vector"], sc_len.inputs[0])
+        ftree.links.new(sc_len.outputs["Value"], sc_mr.inputs[0])
+        ftree.links.new(sc_mr.outputs[0], fbs.inputs["Alpha"])
 else:
+    f_lp = ftree.nodes.new("ShaderNodeLightPath")
+    f_lp.location = (-1250, -560)
+    f_no_diff = ftree.nodes.new("ShaderNodeMath")
+    f_no_diff.operation = "SUBTRACT"
+    f_no_diff.use_clamp = True
+    f_no_diff.inputs[0].default_value = 1.0
+    f_no_diff.location = (-980, -560)
+    ftree.links.new(f_lp.outputs["Is Diffuse Ray"], f_no_diff.inputs[1])
+
+    # Neutralize indirect GI bounce color from saturated blue/teal/warm floors so white machine doors stay pure neutral.
+    fb_lum = .2126 * f_base_rgba[0] + .7152 * f_base_rgba[1] + .0722 * f_base_rgba[2]
+    f_neutral_rgba = (
+        .35 * f_base_rgba[0] + .65 * fb_lum,
+        .35 * f_base_rgba[1] + .65 * fb_lum,
+        .35 * f_base_rgba[2] + .65 * fb_lum,
+        1.0,
+    )
+
     fbs.inputs["Emission Color"].default_value = (*cfg["floor_emit_color"], 1.0)
     point = ftree.nodes.new("ShaderNodeNewGeometry")
     dist = ftree.nodes.new("ShaderNodeVectorMath")
@@ -696,17 +1177,23 @@ else:
     dist.inputs[1].default_value = floor.location
     fade = ftree.nodes.new("ShaderNodeMapRange")
     fade.interpolation_type = "SMOOTHSTEP"
-    fade.clamp = False
+    fade.clamp = True
     r0, r1, e0, e1 = cfg["floor_fade"]
     for idx_in, val in enumerate((r0 * scale, r1 * scale, e0, e1), 1):
         fade.inputs[idx_in].default_value = val
+    emit_clean = ftree.nodes.new("ShaderNodeMath")
+    emit_clean.operation = "MULTIPLY"
+    emit_clean.location = (-540, -340)
     point.location = (-1250, -300)
     dist.location = (-1040, -260)
     fade.location = (-780, -260)
     ftree.links.new(point.outputs["Position"], dist.inputs[0])
     ftree.links.new(dist.outputs["Value"], fade.inputs[0])
-    ftree.links.new(fade.outputs[0], fbs.inputs["Emission Strength"])
+    ftree.links.new(fade.outputs[0], emit_clean.inputs[0])
+    ftree.links.new(f_no_diff.outputs[0], emit_clean.inputs[1])
+    ftree.links.new(emit_clean.outputs[0], fbs.inputs["Emission Strength"])
 
+    floor_color_out = f_base_rgba
     floor_style = cfg.get("floor_style", "smooth")
     if floor_style != "smooth":
         rel_sub = ftree.nodes.new("ShaderNodeVectorMath")
@@ -781,9 +1268,9 @@ else:
             ftree.links.new(brick.outputs["Fac"], seam_mul.inputs[0])
             ftree.links.new(radial_mask(1.8, 4.4, (-660, -400)), seam_mul.inputs[1])
 
-            c_lo = tuple(v * .72 for v in cfg["floor_base"]) + (1.0,)
-            c_hi = tuple(min(1.0, v * 1.24) for v in cfg["floor_base"]) + (1.0,)
-            c_seam = tuple(v * .62 for v in cfg["floor_base"]) + (1.0,)
+            c_lo = tuple(v * .75 for v in cfg["floor_base"]) + (1.0,)
+            c_hi = tuple(min(1.0, v * 1.22) for v in cfg["floor_base"]) + (1.0,)
+            c_seam = tuple(v * .65 for v in cfg["floor_base"]) + (1.0,)
             m_con = ftree.nodes.new("ShaderNodeMapRange")
             m_con.clamp = True
             m_con.location = (-300, 260)
@@ -794,8 +1281,7 @@ else:
             ftree.links.new(mottle.outputs[0], m_con.inputs[0])
 
             col_cloud = mix_rgba(ftree, (-140, 280), m_con.outputs[0], c_lo, c_hi)
-            col_final = mix_rgba(ftree, (40, 240), seam_mul.outputs[0], col_cloud, c_seam)
-            ftree.links.new(col_final, fbs.inputs["Base Color"])
+            floor_color_out = mix_rgba(ftree, (40, 240), seam_mul.outputs[0], col_cloud, c_seam)
 
             r_map = ftree.nodes.new("ShaderNodeMapRange")
             r_map.clamp = True
@@ -803,7 +1289,7 @@ else:
             r_map.inputs[1].default_value = .28
             r_map.inputs[2].default_value = .72
             r_map.inputs[3].default_value = .26
-            r_map.inputs[4].default_value = .68
+            r_map.inputs[4].default_value = .64
             ftree.links.new(mottle.outputs[0], r_map.inputs[0])
             ftree.links.new(r_map.outputs[0], fbs.inputs["Roughness"])
 
@@ -820,8 +1306,8 @@ else:
             ftree.links.new(seam_mul.outputs[0], bump_sub.inputs[1])
             fbump = ftree.nodes.new("ShaderNodeBump")
             fbump.location = (60, -100)
-            fbump.inputs["Strength"].default_value = .095
-            fbump.inputs["Distance"].default_value = scale * .0010
+            fbump.inputs["Strength"].default_value = .075
+            fbump.inputs["Distance"].default_value = scale * .0009
             ftree.links.new(bump_sub.outputs[0], fbump.inputs["Height"])
             ftree.links.new(fbump.outputs["Normal"], fbs.inputs["Normal"])
 
@@ -860,10 +1346,9 @@ else:
             sl_con.inputs[4].default_value = 1.0
             ftree.links.new(sl_n.outputs["Fac"], sl_con.inputs[0])
 
-            c_lo = tuple(v * .65 for v in cfg["floor_base"]) + (1.0,)
-            c_hi = tuple(min(1.0, v * 1.42) for v in cfg["floor_base"]) + (1.0,)
-            col_sl = mix_rgba(ftree, (-140, 240), sl_con.outputs[0], c_lo, c_hi)
-            ftree.links.new(col_sl, fbs.inputs["Base Color"])
+            c_lo = tuple(v * .68 for v in cfg["floor_base"]) + (1.0,)
+            c_hi = tuple(min(1.0, v * 1.40) for v in cfg["floor_base"]) + (1.0,)
+            floor_color_out = mix_rgba(ftree, (-140, 240), sl_con.outputs[0], c_lo, c_hi)
 
             r_map = ftree.nodes.new("ShaderNodeMapRange")
             r_map.clamp = True
@@ -871,7 +1356,7 @@ else:
             r_map.inputs[1].default_value = .30
             r_map.inputs[2].default_value = .70
             r_map.inputs[3].default_value = .19
-            r_map.inputs[4].default_value = .58
+            r_map.inputs[4].default_value = .55
             ftree.links.new(sl_n.outputs["Fac"], r_map.inputs[0])
             ftree.links.new(r_map.outputs[0], fbs.inputs["Roughness"])
 
@@ -890,8 +1375,8 @@ else:
 
             fbump = ftree.nodes.new("ShaderNodeBump")
             fbump.location = (20, -120)
-            fbump.inputs["Strength"].default_value = .145
-            fbump.inputs["Distance"].default_value = scale * .0013
+            fbump.inputs["Strength"].default_value = .115
+            fbump.inputs["Distance"].default_value = scale * .0011
             ftree.links.new(mix_h2.outputs[0], fbump.inputs["Height"])
             ftree.links.new(fbump.outputs["Normal"], fbs.inputs["Normal"])
 
@@ -919,13 +1404,13 @@ else:
             m_rad = radial_mask(1.25, 2.75, (-660, -260))
             w_maj = ftree.nodes.new("ShaderNodeMath")
             w_maj.operation = "MULTIPLY"
-            w_maj.inputs[1].default_value = .48
+            w_maj.inputs[1].default_value = .44
             w_maj.location = (-440, 220)
             ftree.links.new(g_maj.outputs["Fac"], w_maj.inputs[0])
 
             w_min = ftree.nodes.new("ShaderNodeMath")
             w_min.operation = "MULTIPLY"
-            w_min.inputs[1].default_value = .17
+            w_min.inputs[1].default_value = .15
             w_min.location = (-440, 20)
             ftree.links.new(g_min.outputs["Fac"], w_min.inputs[0])
 
@@ -941,9 +1426,8 @@ else:
             ftree.links.new(w_sum.outputs[0], w_masked.inputs[0])
             ftree.links.new(m_rad, w_masked.inputs[1])
 
-            line_col = (.14, .20, .28, 1.0)
-            col_grid = mix_rgba(ftree, (20, 200), w_masked.outputs[0], f_base_rgba, line_col)
-            ftree.links.new(col_grid, fbs.inputs["Base Color"])
+            line_col = (.16, .22, .30, 1.0)
+            floor_color_out = mix_rgba(ftree, (20, 200), w_masked.outputs[0], f_base_rgba, line_col)
 
         elif floor_style == "epoxy_panel":
             ep_b = ftree.nodes.new("ShaderNodeTexBrick")
@@ -968,9 +1452,8 @@ else:
             ftree.links.new(ep_b.outputs["Fac"], seam_m.inputs[0])
             ftree.links.new(radial_mask(2.0, 5.2, (-660, -260)), seam_m.inputs[1])
 
-            c_seam = tuple(v * .76 for v in cfg["floor_base"]) + (1.0,)
-            col_ep = mix_rgba(ftree, (-200, 200), seam_m.outputs[0], f_base_rgba, c_seam)
-            ftree.links.new(col_ep, fbs.inputs["Base Color"])
+            c_seam = tuple(v * .78 for v in cfg["floor_base"]) + (1.0,)
+            floor_color_out = mix_rgba(ftree, (-200, 200), seam_m.outputs[0], f_base_rgba, c_seam)
 
             r_map = ftree.nodes.new("ShaderNodeMapRange")
             r_map.clamp = True
@@ -978,19 +1461,19 @@ else:
             r_map.inputs[1].default_value = .28
             r_map.inputs[2].default_value = .72
             r_map.inputs[3].default_value = max(.16, cfg["floor_rough"] - .03)
-            r_map.inputs[4].default_value = min(.42, cfg["floor_rough"] + .045)
+            r_map.inputs[4].default_value = min(.42, cfg["floor_rough"] + .04)
             ftree.links.new(ep_n.outputs["Fac"], r_map.inputs[0])
             ftree.links.new(r_map.outputs[0], fbs.inputs["Roughness"])
 
             fbump = ftree.nodes.new("ShaderNodeBump")
             fbump.location = (-160, -80)
-            fbump.inputs["Strength"].default_value = .018
+            fbump.inputs["Strength"].default_value = .015
             fbump.inputs["Distance"].default_value = scale * .0003
             ftree.links.new(ep_n.outputs["Fac"], fbump.inputs["Height"])
             ftree.links.new(fbump.outputs["Normal"], fbs.inputs["Normal"])
 
         elif floor_style == "breadboard":
-            fbs.inputs["Metallic"].default_value = .32
+            fbs.inputs["Metallic"].default_value = .36
             bb_v = ftree.nodes.new("ShaderNodeTexVoronoi")
             bb_v.location = (-660, 220)
             bb_v.inputs["Scale"].default_value = 18.0
@@ -1013,8 +1496,7 @@ else:
             ftree.links.new(hole.outputs[0], hole_m.inputs[0])
             ftree.links.new(radial_mask(1.05, 2.05, (-660, -240)), hole_m.inputs[1])
 
-            col_bb = mix_rgba(ftree, (-40, 240), hole_m.outputs[0], f_base_rgba, (.004, .005, .007, 1.0))
-            ftree.links.new(col_bb, fbs.inputs["Base Color"])
+            floor_color_out = mix_rgba(ftree, (-40, 240), hole_m.outputs[0], f_base_rgba, (.004, .005, .007, 1.0))
 
             bb_n = ftree.nodes.new("ShaderNodeTexNoise")
             bb_n.location = (-660, -20)
@@ -1026,8 +1508,8 @@ else:
             r_map.location = (-420, -20)
             r_map.inputs[1].default_value = .25
             r_map.inputs[2].default_value = .75
-            r_map.inputs[3].default_value = .36
-            r_map.inputs[4].default_value = .46
+            r_map.inputs[3].default_value = .34
+            r_map.inputs[4].default_value = .44
             ftree.links.new(bb_n.outputs["Fac"], r_map.inputs[0])
             ftree.links.new(r_map.outputs[0], fbs.inputs["Roughness"])
 
@@ -1038,10 +1520,44 @@ else:
             ftree.links.new(hole_m.outputs[0], neg_h.inputs[0])
             fbump = ftree.nodes.new("ShaderNodeBump")
             fbump.location = (-40, 20)
-            fbump.inputs["Strength"].default_value = .24
+            fbump.inputs["Strength"].default_value = .22
             fbump.inputs["Distance"].default_value = scale * .0010
             ftree.links.new(neg_h.outputs[0], fbump.inputs["Height"])
             ftree.links.new(fbump.outputs["Normal"], fbs.inputs["Normal"])
+
+    # Feed full floor color to camera/glossy rays, and desaturated neutral bounce to diffuse GI rays.
+    clean_base = mix_rgba(ftree, (160, 260), f_lp.outputs["Is Diffuse Ray"], floor_color_out, f_neutral_rgba)
+    ftree.links.new(clean_base, fbs.inputs["Base Color"])
+
+    # Seamless infinity-cyclorama horizon blend when no 3D architectural rear wall is present:
+    # dissolves far floor camera rays into the World studio gradient so low-angle shots never show a horizon seam.
+    if stage_kind is None and f_out is not None:
+        far_mr = ftree.nodes.new("ShaderNodeMapRange")
+        far_mr.interpolation_type = "SMOOTHSTEP"
+        far_mr.clamp = True
+        far_mr.location = (-540, -520)
+        far_mr.inputs[1].default_value = 2.8 * scale
+        far_mr.inputs[2].default_value = 6.2 * scale
+        far_mr.inputs[3].default_value = 0.0
+        far_mr.inputs[4].default_value = 1.0
+        ftree.links.new(dist.outputs["Value"], far_mr.inputs[0])
+
+        cam_fade = ftree.nodes.new("ShaderNodeMath")
+        cam_fade.operation = "MULTIPLY"
+        cam_fade.use_clamp = True
+        cam_fade.location = (-280, -520)
+        ftree.links.new(far_mr.outputs[0], cam_fade.inputs[0])
+        ftree.links.new(f_lp.outputs["Is Camera Ray"], cam_fade.inputs[1])
+
+        f_trans = ftree.nodes.new("ShaderNodeBsdfTransparent")
+        f_trans.location = (180, -140)
+        f_mix = ftree.nodes.new("ShaderNodeMixShader")
+        f_mix.location = (380, 40)
+        f_out.location = (580, 40)
+        ftree.links.new(cam_fade.outputs[0], f_mix.inputs[0])
+        ftree.links.new(fbs.outputs["BSDF"], f_mix.inputs[1])
+        ftree.links.new(f_trans.outputs["BSDF"], f_mix.inputs[2])
+        ftree.links.new(f_mix.outputs["Shader"], f_out.inputs["Surface"])
 
 floor.data.materials.append(fmat)
 
@@ -1099,12 +1615,12 @@ if stage_kind == "gobo":
     for poly in cmesh.polygons:
         poly.use_smooth = True
     cyc = add("Gobo Cyclorama", cmesh, Vector((0, 0, 0)))
-    cmat = make_mat("gobo backdrop", (.32, .302, .28), rough=.70, emit_rgb=(.38, .36, .34), emit_strength=.020)
+    cmat = make_mat("gobo backdrop", (.36, .34, .315), rough=.70, emit_rgb=(.40, .38, .355), emit_strength=.025)
     cyc.data.materials.append(cmat)
 
     gobo_target = base_origin + back * (curve_start + cove_r * .95) + right * (.12 * scale) + Vector((0, 0, .62 * scale))
     sun_ob = softbox(
-        "Gobo sun", -2.55, 1.10, 2.25, .14, .14, 29.0, (1.0, .945, .865), spread_deg=76.0, aim=gobo_target
+        "Gobo sun", -2.55, 1.10, 2.25, .14, .14, 33.0, (1.0, .948, .872), spread_deg=76.0, aim=gobo_target
     )
     sun_ray = gobo_target - sun_ob.location
     gobo_pos = sun_ob.location + sun_ray * .42
@@ -1112,7 +1628,6 @@ if stage_kind == "gobo":
     gobo_rot.rotate_axis("Z", math.radians(40.0))
     gmesh = bpy.data.meshes.new("Gobo Louver")
     gbm = bmesh.new()
-    # Wide architectural blind wall so outer edges never intrude as a dark wedge on the cyclorama.
     for idx_s in range(-7, 8):
         res = bmesh.ops.create_cube(gbm, size=1.0)
         bmesh.ops.scale(gbm, vec=Vector((12.0 * scale, .17 * scale, .01 * scale)), verts=res["verts"])
@@ -1135,9 +1650,9 @@ elif stage_kind == "plinth":
     py_len = (hi.y - lo.y) + plinth_pad * 2.0
     top_h = .048 * scale
     neck_h = plinth_h - top_h
-    plinth_mat = make_mat("plinth stone", (.044, .050, .060), rough=.48, coat=.03)
-    neck_mat = make_mat("plinth neck", (.012, .014, .018), rough=.78)
-    glow_mat = make_mat("plinth glow", (.86, .92, 1.0), rough=.4, emit_rgb=(.82, .90, 1.0), emit_strength=1.85)
+    plinth_mat = make_mat("plinth stone", (.050, .057, .068), rough=.46, coat=.04)
+    neck_mat = make_mat("plinth neck", (.014, .016, .022), rough=.78)
+    glow_mat = make_mat("plinth glow", (.88, .93, 1.0), rough=.4, emit_rgb=(.84, .91, 1.0), emit_strength=2.05)
     ident_rot = Vector((0, 0, 0))
     add_box("Plinth Top", Vector((mid.x, mid.y, lo.z - top_h * .5 - .00003 * scale)), (px_len, py_len, top_h), ident_rot, plinth_mat, bevel=.007 * scale)
     add_box("Plinth Neck", Vector((mid.x, mid.y, floor_z + neck_h * .5)), (max(.05 * scale, px_len - .13 * scale), max(.05 * scale, py_len - .13 * scale), neck_h), ident_rot, neck_mat)
@@ -1145,8 +1660,8 @@ elif stage_kind == "plinth":
 
     wall_y = max(2.05 * scale, rear_extent + 1.45 * scale)
     stage_bg_dist = wall_y
-    wall_mat = make_mat("plinth backwall", (.026, .031, .042), rough=.62)
-    rib_mat = make_mat("plinth louver", (.052, .060, .075), metallic=.68, rough=.40)
+    wall_mat = make_mat("plinth backwall", (.030, .036, .048), rough=.60)
+    rib_mat = make_mat("plinth louver", (.062, .072, .090), metallic=.74, rough=.34)
     add_box("Backdrop Wall", base_origin + back * (wall_y + .10 * scale) + Vector((0, 0, 2.1 * scale)), (11.0 * scale, .12 * scale, 4.4 * scale), stage_rot, wall_mat)
     for idx_r in range(-10, 11):
         add_box(
@@ -1162,10 +1677,10 @@ elif stage_kind == "plinth":
     halo.shape = "RECTANGLE"
     halo.size = 1.65 * scale
     halo.size_y = 1.15 * scale
-    halo.energy = 21.0 * scale ** 2
-    halo.color = (.76, .87, 1.0)
+    halo.energy = 25.0 * scale ** 2
+    halo.color = (.78, .88, 1.0)
     if hasattr(halo, "spread"):
-        halo.spread = math.radians(82.0)
+        halo.spread = math.radians(80.0)
     halo_ob = add("Backdrop halo", halo, base_origin + back * (wall_y - .58 * scale) + Vector((0, 0, .72 * scale)))
     halo_ob.rotation_euler = (halo_target - halo_ob.location).to_track_quat("-Z", "Y").to_euler()
     halo_ob.visible_camera = False
@@ -1175,33 +1690,33 @@ elif stage_kind == "cleanroom_env":
     wall_y = max(2.35 * scale, rear_extent + 1.75 * scale)
     stage_bg_dist = wall_y
     wall_origin = base_origin + back * wall_y
-    wall_mat = make_mat("cleanroom wall", (.60, .65, .70), rough=.44)
-    wtree = wall_mat.node_tree
-    wbs = wtree.nodes.get("Principled BSDF")
-    wp = wtree.nodes.new("ShaderNodeNewGeometry")
-    wsub = wtree.nodes.new("ShaderNodeVectorMath")
+    wall_mat = make_mat("cleanroom wall", (.65, .70, .75), rough=.42)
+    wtree_c = wall_mat.node_tree
+    wbs = wtree_c.nodes.get("Principled BSDF")
+    wp = wtree_c.nodes.new("ShaderNodeNewGeometry")
+    wsub = wtree_c.nodes.new("ShaderNodeVectorMath")
     wsub.operation = "SUBTRACT"
     wsub.inputs[1].default_value = base_origin
-    wsc = wtree.nodes.new("ShaderNodeVectorMath")
+    wsc = wtree_c.nodes.new("ShaderNodeVectorMath")
     wsc.operation = "SCALE"
     wsc.inputs["Scale"].default_value = 1.0 / scale
-    wb = wtree.nodes.new("ShaderNodeTexBrick")
+    wb = wtree_c.nodes.new("ShaderNodeTexBrick")
     wb.offset = 0.0
     wb.inputs["Scale"].default_value = 1.6
     wb.inputs["Brick Width"].default_value = 1.0
     wb.inputs["Row Height"].default_value = 8.0
     wb.inputs["Mortar Size"].default_value = .008
     wb.inputs["Mortar Smooth"].default_value = .2
-    wtree.links.new(wp.outputs["Position"], wsub.inputs[0])
-    wtree.links.new(wsub.outputs["Vector"], wsc.inputs[0])
-    wtree.links.new(wsc.outputs["Vector"], wb.inputs["Vector"])
-    wtree.links.new(mix_rgba(wtree, (-180, 180), wb.outputs["Fac"], (.60, .65, .70, 1.0), (.40, .44, .49, 1.0)), wbs.inputs["Base Color"])
+    wtree_c.links.new(wp.outputs["Position"], wsub.inputs[0])
+    wtree_c.links.new(wsub.outputs["Vector"], wsc.inputs[0])
+    wtree_c.links.new(wsc.outputs["Vector"], wb.inputs["Vector"])
+    wtree_c.links.new(mix_rgba(wtree_c, (-180, 180), wb.outputs["Fac"], (.65, .70, .75, 1.0), (.45, .49, .54, 1.0)), wbs.inputs["Base Color"])
 
-    trim_mat = make_mat("cleanroom trim", (.70, .74, .78), metallic=.80, rough=.30)
-    base_mat = make_mat("cleanroom skirt", (.22, .25, .29), rough=.54)
-    win_mat = make_grad_glass("cleanroom bay glass", floor_z + .62 * scale, floor_z + 1.48 * scale, (.32, .39, .47), (.64, .72, .80), .38)
-    ceil_mat = make_mat("cleanroom ceiling", (.64, .68, .73), rough=.48)
-    led_mat = make_mat("cleanroom led", (.96, .985, 1.0), rough=.18, emit_rgb=(.94, .98, 1.0), emit_strength=4.6)
+    trim_mat = make_mat("cleanroom trim", (.78, .81, .85), metallic=.86, rough=.24)
+    base_mat = make_mat("cleanroom skirt", (.25, .28, .32), rough=.52)
+    win_mat = make_grad_glass("cleanroom bay glass", floor_z + .62 * scale, floor_z + 1.48 * scale, (.36, .43, .51), (.68, .76, .84), .42)
+    ceil_mat = make_mat("cleanroom ceiling", (.68, .72, .77), rough=.46)
+    led_mat = make_mat("cleanroom led", (.96, .985, 1.0), rough=.18, emit_rgb=(.95, .985, 1.0), emit_strength=4.8)
 
     add_box("Cleanroom Wall", wall_origin + cr_b * (.06 * scale) + Vector((0, 0, 1.85 * scale)), (14.0 * scale, .10 * scale, 3.8 * scale), cr_rot, wall_mat)
     add_box("Cleanroom Skirting", wall_origin + cr_b * (-.005 * scale) + Vector((0, 0, .06 * scale)), (14.0 * scale, .03 * scale, .12 * scale), cr_rot, base_mat)
@@ -1222,7 +1737,7 @@ elif stage_kind == "factory_hall":
     wall_y = max(2.85 * scale, rear_extent + 2.2 * scale)
     stage_bg_dist = wall_y
     wall_origin = base_origin + back * wall_y
-    dado_mat = make_mat("factory dado", (.38, .41, .45), rough=.52)
+    dado_mat = make_mat("factory dado", (.42, .45, .49), rough=.50)
     dtree = dado_mat.node_tree
     dbs = dtree.nodes.get("Principled BSDF")
     dp = dtree.nodes.new("ShaderNodeNewGeometry")
@@ -1242,17 +1757,16 @@ elif stage_kind == "factory_hall":
     dtree.links.new(dp.outputs["Position"], dsub.inputs[0])
     dtree.links.new(dsub.outputs["Vector"], dsc.inputs[0])
     dtree.links.new(dsc.outputs["Vector"], db.inputs["Vector"])
-    dtree.links.new(mix_rgba(dtree, (-180, 180), db.outputs["Fac"], (.38, .41, .45, 1.0), (.24, .27, .31, 1.0)), dbs.inputs["Base Color"])
+    dtree.links.new(mix_rgba(dtree, (-180, 180), db.outputs["Fac"], (.42, .45, .49, 1.0), (.28, .31, .35, 1.0)), dbs.inputs["Base Color"])
 
-    col_mat = make_mat("factory column", (.30, .33, .37), metallic=.58, rough=.36)
-    mull_mat = make_mat("factory mullion", (.16, .19, .23), metallic=.74, rough=.34)
-    curtain_mat = make_grad_glass("factory curtain", floor_z + .55 * scale, floor_z + 3.2 * scale, (.42, .48, .55), (.72, .78, .85), .50)
-    stripe_mat = make_mat("factory aisle stripe", (.20, .30, .42), rough=.44)
+    col_mat = make_mat("factory column", (.36, .39, .44), metallic=.68, rough=.30)
+    mull_mat = make_mat("factory mullion", (.20, .23, .28), metallic=.80, rough=.28)
+    curtain_mat = make_grad_glass("factory curtain", floor_z + .55 * scale, floor_z + 3.2 * scale, (.46, .52, .59), (.76, .82, .88), .54)
+    stripe_mat = make_mat("factory aisle stripe", (.22, .33, .46), rough=.42)
 
     add_box("Factory Dado", wall_origin + fh_b * (.06 * scale) + Vector((0, 0, .305 * scale)), (16.0 * scale, .12 * scale, .61 * scale), fh_rot, dado_mat)
     add_box("Factory Sill Cap", wall_origin + fh_b * (.04 * scale) + Vector((0, 0, .62 * scale)), (16.0 * scale, .14 * scale, .04 * scale), fh_rot, mull_mat)
     add_box("Factory Curtain Wall", wall_origin + fh_b * (.10 * scale) + Vector((0, 0, 2.43 * scale)), (16.0 * scale, .06 * scale, 3.6 * scale), fh_rot, curtain_mat)
-    # Offset mullions & structural columns strictly clear of the machine's crown center and seated flush on the sill.
     for mx in (-4.6, -2.9, -1.25, .85, 2.55, 4.25):
         add_box(f"Factory Mullion {mx:+.2f}", wall_origin + fh_r * (mx * scale) + fh_b * (.04 * scale) + Vector((0, 0, 2.43 * scale)), (.055 * scale, .08 * scale, 3.6 * scale), fh_rot, mull_mat)
     for hz in (1.42, 2.32, 3.22):
@@ -1287,7 +1801,88 @@ for mat in {slot.material for obj in objs for slot in obj.material_slots if slot
             else:
                 print("Missing image:", img.name)
 
+report = dict(
+    source=src.name,
+    scene=args.scene,
+    scene_category=STUDIOS[args.scene]["category"],
+    scene_label=STUDIOS[args.scene]["label"],
+    machine=detected_machine,
+    coat=args.coat,
+    device=device_label,
+    samples=target_samples,
+    exposure=round(scene.view_settings.exposure, 4),
+    objects=len(objs),
+    slots=len(rows),
+    bounds=[list(lo), list(hi)],
+    zone_counts=dict(sorted((z, sum(1 for r in rows if r["zone"] == z)) for z in set(r["zone"] for r in rows))),
+    review=review_ids,
+    parts=rows,
+)
+(out / "parts.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
 bpy.context.preferences.filepaths.file_preview_type = "NONE"
 bpy.ops.wm.save_as_mainfile(filepath=str(out / "studio.blend"), copy=True, relative_remap=True)
 bpy.ops.render.render(write_still=True)
-print("HLR", args.scene, detected_machine, len(objs), "meshes;", len(review_ids), "spatial/review;", out)
+
+
+def compute_render_qa(img_path):
+    im = bpy.data.images.load(str(img_path), check_existing=False)
+    try:
+        w_px, h_px = im.size
+        ch = im.channels
+        lin = np.array(im.pixels[:], dtype=np.float32).reshape((h_px, w_px, ch))
+    finally:
+        bpy.data.images.remove(im)
+    rgb_lin = np.maximum(lin[..., :3], 0.0)
+    rgb_srgb = np.where(rgb_lin <= .0031308, 12.92 * rgb_lin, 1.055 * np.power(rgb_lin, 1.0 / 2.4) - .055) * 255.0
+    rgb_srgb = np.clip(rgb_srgb, 0.0, 255.0)
+    lum = .2126 * rgb_srgb[..., 0] + .7152 * rgb_srgb[..., 1] + .0722 * rgb_srgb[..., 2]
+    # Note: Blender image pixel buffer row 0 is bottom of image, row h_px-1 is top.
+    top_bg = float(lum[int(h_px * .88):int(h_px * .97), int(w_px * .35):int(w_px * .65)].mean())
+    bot_bg = float(lum[int(h_px * .03):int(h_px * .12), int(w_px * .35):int(w_px * .65)].mean())
+    center = lum[int(h_px * .22):int(h_px * .78), int(w_px * .25):int(w_px * .75)]
+    p50, p80, p95, p99 = (float(v) for v in np.percentile(center, [50, 80, 95, 99]))
+    clip_pct = float((center > 252.5).mean() * 100.0)
+    corner_a = 0.0
+    if ch >= 4:
+        a = lin[..., 3]
+        pad_y, pad_x = max(2, int(h_px * .03)), max(2, int(w_px * .03))
+        corner_a = float(max(
+            a[:pad_y, :pad_x].mean(),
+            a[:pad_y, -pad_x:].mean(),
+            a[-pad_y:, :pad_x].mean(),
+            a[-pad_y:, -pad_x:].mean(),
+        ))
+    warnings = []
+    if p95 < 195.0:
+        warnings.append(f"主体高光偏暗(p95={p95:.1f}<195)，建议上调 --exposure +0.12~+0.20")
+    if clip_pct > 4.0 and args.scene != "pure_white":
+        warnings.append(f"高光过曝偏多(clip={clip_pct:.1f}%)，建议下调 --exposure -0.08~-0.15")
+    if use_transparent and corner_a > .015:
+        warnings.append(f"透明底四角存在残余Alpha({corner_a:.3f})")
+    return dict(
+        resolution=[w_px, h_px],
+        bg_top_srgb=round(top_bg, 1),
+        bg_bottom_srgb=round(bot_bg, 1),
+        center_p50_srgb=round(p50, 1),
+        center_p80_srgb=round(p80, 1),
+        center_p95_srgb=round(p95, 1),
+        center_p99_srgb=round(p99, 1),
+        highlight_clip_pct=round(clip_pct, 2),
+        corner_alpha_mean=round(corner_a, 4),
+        warnings=warnings,
+    )
+
+
+qa = compute_render_qa(out / "render.png")
+report["status"] = "rendered"
+report["qa_metrics"] = qa
+(out / "parts.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+print(
+    "HLR", args.scene, detected_machine, f"[{device_label} {target_samples}spp]",
+    len(objs), "meshes;", len(review_ids), "spatial/review;",
+    f"QA(bg={qa['bg_top_srgb']}/{qa['bg_bottom_srgb']}, p80={qa['center_p80_srgb']}, p95={qa['center_p95_srgb']});",
+    out,
+)
+if qa["warnings"]:
+    print("HLR QA WARNINGS:", " | ".join(qa["warnings"]))

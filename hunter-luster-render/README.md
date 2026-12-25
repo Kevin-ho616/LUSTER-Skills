@@ -37,7 +37,7 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 | 本地依赖 | 用途 |
 | --- | --- |
-| Blender 5.x，含 Cycles 和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL，完成空间拓扑赋材质与 24 套商业影棚/实景空间渲染，或将 BLEND 转为 FBX |
+| Blender 5.x，含 Cycles（自动启用 Metal/OptiX/CUDA/HIP GPU 加速）和内置 Python | 读取 BLEND、OBJ、GLB/glTF、FBX、STL，完成空间拓扑赋材质、高反差金属高光场与 24 套商业影棚/实景空间高纯净度渲染，或将 BLEND 转为 FBX |
 | Cinema 4D，已用 2023.2.2 桌面版验证 | 读取 C4D、FBX、OBJ、STL，生成可编辑 C4D 工程和静帧 |
 | Python 3，建议 3.9 或以上 | 检查技能更新与共享拓扑规则，仅使用标准库 |
 | FreeCAD 自带的 Python 环境（可选） | 将 STEP/STP 转为保留父级与零件标签的真实尺寸米制 OBJ |
@@ -60,7 +60,7 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 - 成功渲染后输出 `render.png`（默认新机位 3600 × 2400、16 位 PNG；开启 `--transparent` 时输出带独立接地柔和阴影的 RGBA 透明抠图）。
 - `studio.blend` 或 `studio.c4d` 保留可编辑的相机、灯光、反光旗板、模型和材质。
-- `parts.json` 记录整机空间分区统计（`zone_counts`）、检测机型（`machine`）、场景预设（`scene`）、各零件所在空间层（`zone`）、材质匹配依据和待复核清单（`review`）。人工修订时另保留 `overrides.json`。
+- `parts.json` 记录整机空间分区统计（`zone_counts`）、检测机型（`machine`）、场景预设（`scene`）、硬件加速设备与采样（`device`、`samples`）、渲染后自动色阶质检指标（`qa_metrics`）、各零件所在空间层（`zone`）、材质匹配依据和待复核清单（`review`）。人工修订时另保留 `overrides.json`。
 
 ## 更新与离线使用
 

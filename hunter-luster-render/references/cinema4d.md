@@ -17,8 +17,8 @@
 
 | 引擎 | 新建材质（90 项预设） | 新建影棚的采样起点 |
 | --- | --- | --- |
-| Redshift | 用 RS Standard Material 连接 Surface，写入线性底色、金属度、反射粗糙度、专属 IOR（如红宝石 1.77、PC 灯罩 1.58）和折射权重 | 预览 4–64，主图 16–256，误差阈值分别为 0.04 和 0.01。实际采样受自动模式影响 |
-| Octane | 用 Universal 材质配置 GGX、Albedo、Metallic、粗糙度、专属 IOR 与透射，给面光源绑定 Octane LightTag | 工程开放内核覆盖时选 Path Tracing，预览 128、主图 1024。若清单中出现内核提示，在渲染设置中手动复核采样 |
+| Redshift | 用 RS Standard Material 连接 Surface，写入线性底色、金属度、反射粗糙度、阳极氧化/清漆层（`coat`）、自发光（`emission`）、专属 IOR（如红宝石 1.77、PC 灯罩 1.58）和折射权重 | 预览 8–96，主图 24–384，误差阈值分别为 0.025 和 0.006。实际采样受自动模式影响 |
+| Octane | 用 Universal 材质配置 GGX、Albedo、Metallic、粗糙度、专属 IOR 与透射，给面光源绑定 Octane LightTag | 工程开放内核覆盖时选 Path Tracing，预览 192、主图 1280。若清单中出现内核提示，在渲染设置中手动复核采样 |
 
 **验证范围**　C4D 2023.2.2 标准渲染器已出图。Redshift 3.5.14 已验证材质节点生成、Surface 连接、工程保存重开、相机与灯光。测试环境没有可用的 Redshift 渲染许可证。Octane 已参照 OTOY 两版 C4D 插件的参数定义，用模拟对象测试材质、区域灯和采样参数，尚未用实际插件保存或渲染。两种第三方引擎均需在目标工作站试光验收。
 
@@ -58,7 +58,7 @@ finally:
 
 - `scene_preset` 支持全部 24 套商业影棚级场景预设：基础影棚十一款（`"catalog_light"`、`"pure_white"`、`"basic_warm_white"`、`"basic_silver_satin"`、`"transparent_png"`、`"basic_mid_gray"`、`"basic_dark_gray"`、`"dark_drama"`、`"basic_royal_blue"`、`"cinema_promo"`、`"basic_deep_teal"`）、进阶矿物色系（`"warm_greige"`、`"glacier_blue"`、`"basic_black"`）、真实材质地面系（`"showroom_gray"`、`"micro_cement"`、`"slate_bench"`、`"tech_grid"`）、建筑光影构图系（`"cleanroom_lab"`、`"arch_gobo"`、`"museum_plinth"`）、实景工业空间系（`"cleanroom_env"`、`"factory_hall"`、`"optical_darkroom"`）。
 - `machine` 可选 `"auto"`、`"general"`、`"inspection"`、`"metrology"`、`"process"`，辅助无命名白模在工作腔基座（黑阳极铝 vs 花岗石）、视窗（烟灰窗 vs 防 UV 琥珀窗/高透推拉门）与执行头之间做精准领域消歧。
-- `coat` 可选 `"auto"`、`"silver_frame"`、`"unibody_white"`、`"silver_white"`（珍珠银白机身）、`"dark_mid"`（浅顶底+石墨深灰中段机身）。传入 `restyle=True` 可替换无贴图的 CAD 粗糙默认材质并保留贴图标识；传入 `ortho=True` 启用正交工程投影。
+- `coat` 可选 `"auto"`、`"silver_frame"`、`"unibody_white"`、`"silver_white"`（珍珠银白机身）、`"dark_mid"`（浅顶底+石墨深灰中段机身）。传入 `restyle=True` 可替换无贴图的 CAD 粗糙默认材质并保留真实贴图标识；传入 `ortho=True` 启用正交工程投影；传入 `transparent=True` 输出 RGBA 透明底；`lens` 默认 `85.0`。
 - `engine="auto"` 按原工程选择，也可指定 `"standard"`、`"redshift"`、`"octane"`。仅交付工程加 `project_only=True`。
 - 只有在本机 c4dpy 已通过独立授权并能运行时才走命令行：
 
@@ -82,4 +82,4 @@ finally:
 
 1. 参考 [材质与设备谱系规范](materials.md)、[灯光场景指南](lighting.md) 和 `scripts/finishes.py`。脚本对无材质白模或默认占位材质零件按六层空间位置（`top_crown`、`outer_shell`、`operator_front`、`work_cavity`、`lower_bay`、`base_support`）与重复实例聚类自动赋予完整协调材质，标记为 `空间推断` 并列入 `review`；已有贴图、复杂节点和标识默认保护为 `KEEP`。
 2. 检查 `parts.json` 中的 `id`、`zone`、`selection`、`original`、`preset`、`candidate` 和 `reason`。需要局部修订时，新建 UTF-8 编码的 `overrides.json`，例如 `{"柜门#0":"B01.clear","0.1/零件#0":"F06","0.2/测针#0":"F07.ruby","铭牌#0":"KEEP"}`。
-3. 浅色场景（`catalog_light` / `pure_white`）按 8 位 RGB 均值观察白漆主要受光大面约 `205–230`，避免顶置风罩与背景融边；深色与宣传片场景（`dark_drama` / `cinema_promo`）核查主面白漆色准、双侧冷银轮廓光连续性、观察窗斜向高光反射块以及工作腔核心机构的浮雕分离度。确认工程可重开且成图与工程一致。
+3. 浅色场景（`catalog_light` / `pure_white`）按 8 位 RGB 均值观察白漆主要受光大面约 `212–234`、侧立面约 `188–208`，避免顶置风罩与背景融边；深色与宣传片场景（`dark_drama` / `cinema_promo`）核查主体明亮通透度、主面白漆色准、双侧冷银轮廓光连续性、观察窗斜向高光反射块以及工作腔核心机构的浮雕分离度。确认工程可重开且成图与工程一致。
