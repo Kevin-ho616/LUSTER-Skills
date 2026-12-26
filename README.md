@@ -7,6 +7,7 @@
 | 技能 | 适用场景 | 快速入口 |
 | --- | --- | --- |
 | [Hunter LUSTER Slide Layout](hunter-luster-slide-layout/) | 制作可编辑的 PowerPoint，保留原文美化旧稿，或局部修改指定页面 | [按图选版](hunter-luster-slide-layout/references/layout-index.md) · [技能说明](hunter-luster-slide-layout/SKILL.md) |
+| [Hunter YMATE Slide Layout](hunter-ymate-slide-layout/) | 为北京元客视界（YMATE）制作、保真美化或局部修改 100% 原生可编辑 PowerPoint，内置正立「A」与右向「>」品牌符号延展及矢量图标引领引擎 | [按图选版](hunter-ymate-slide-layout/references/layout-index.md) · [品牌符号](hunter-ymate-slide-layout/references/brand-symbol-system.md) · [技能说明](hunter-ymate-slide-layout/SKILL.md) |
 | [Hunter 产品手册分层排版](hunter-product-manual-layout/) | 设计产品手册、操作手册及产品目录，交付可编辑源文件和 PDF | [排版与校样](hunter-product-manual-layout/references/typography-and-layout-rules.md) · [技能说明](hunter-product-manual-layout/SKILL.md) |
 | [Hunter Luster Render](hunter-luster-render/) | 识别工业设备零件、匹配材质，使用 Blender 或 C4D 标准、Redshift、Octane 制作产品图 | [C4D 操作指南](hunter-luster-render/references/cinema4d.md) · [材质参考](hunter-luster-render/references/materials.md) · [技能说明](hunter-luster-render/SKILL.md) |
 
@@ -38,6 +39,12 @@
 npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-slide-layout --agent codex -g -y
 ```
 
+**Hunter YMATE Slide Layout · 元客视界演示文稿排版**
+
+```bash
+npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-ymate-slide-layout --agent codex -g -y
+```
+
 **Hunter 产品手册分层排版**
 
 ```bash
@@ -52,7 +59,7 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-render 
 
 按工作流选用 Blender 5.x 或 Cinema 4D。C4D 标准渲染器已实测出图。Redshift 已验证原生材质与工程重开，Octane 已通过参数模拟测试。两者出图都需要对应插件、授权与设备，尚未实测成图。从 `.blend` 转入 C4D 需要 Blender，使用随包脚本转换 STEP/STP 需要 FreeCAD。详见[运行环境和使用说明](hunter-luster-render/README.md)。
 
-如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装手册或设备渲染技能时，将 `hunter-luster-slide-layout` 换成 `hunter-product-manual-layout` 或 `hunter-luster-render`。
+如果 Git 克隆超时，可以[下载仓库 ZIP](https://codeload.github.com/Kevin-ho616/LUSTER-Skills/zip/refs/heads/main)。解压后，在解压后的仓库根目录中运行以下命令。安装元客视界演示文稿、产品手册或设备渲染技能时，将 `hunter-luster-slide-layout` 换成 `hunter-ymate-slide-layout`、`hunter-product-manual-layout` 或 `hunter-luster-render`。
 
 ```bash
 npx -y skills@latest add . --skill hunter-luster-slide-layout --agent codex -g -y
@@ -61,6 +68,8 @@ npx -y skills@latest add . --skill hunter-luster-slide-layout --agent codex -g -
 ## 调用示例
 
 > 用 $hunter-luster-slide-layout 找一张能对比五种设备配置的样页，告诉我样册名称和页码。
+
+> 用 $hunter-ymate-slide-layout 为元客视界具身智能与动捕光场方案制作一套 100% 原生可编辑 PPT，按初稿质检精修后交付终稿。
 
 > 用 $hunter-product-manual-layout 保留原文和产品图片，先试排封面、产品页和参数页。
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hunter YMATE Slide Layout"
+  short_description: "北京元客视界（YMATE）VI 体系 100% 原生可编辑 PPT 制作、符号延展与美化"
+  default_prompt: "使用 $hunter-ymate-slide-layout。严禁 HTML 风格与网页生成，全程使用元客视界原生起稿、正立「A」与右向「>」品牌符号延展及原生矢量图标引领分块；严格执行「初稿 → layout_audit --scorecard 零缺陷与高清渲染目视复验（主动调优行距、间距、图标与分割线净空）→ 终稿交付」闭环。"

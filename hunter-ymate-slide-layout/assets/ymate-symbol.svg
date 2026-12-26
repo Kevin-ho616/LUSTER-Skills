@@ -1,0 +1,10 @@
+<svg width="150" height="260" viewBox="0 0 15 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 26L0 21.232L10.574 13L0 4.768L0 0L14.118 11.13C15.294 12.062 15.294 13.938 14.118 14.87L0 26Z" fill="url(#ymate_grad)"/>
+<defs>
+<linearGradient id="ymate_grad" x1="3.5" y1="1.0" x2="5.5" y2="25.0" gradientUnits="userSpaceOnUse">
+<stop offset="0%" stop-color="#1FD3DE"/>
+<stop offset="52%" stop-color="#4EA8F6"/>
+<stop offset="100%" stop-color="#8B67F6"/>
+</linearGradient>
+</defs>
+</svg>
