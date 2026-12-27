@@ -29,6 +29,8 @@ python3 -B "${SKILL_DIR}/scripts/sync_github.py"
 
 ## 先确定任务
 
+矩阵、并列和列表可从[九款职场原生样页](assets/workplace-variants.pptx)中选版。先看[九宫格预览](references/workplace-variants.png)，再按[页码和用途](references/layout-index.md)复用正文。需要多种方案时保留同一组事实，改变信息的组织方式和阅读顺序，避免只换颜色或图标。
+
 职场汇报和逻辑图先按关系查看[12 页原生样册](assets/logic-examples.pptx)与[选页说明](references/layout-index.md)。并列内容看第 3 页，职责矩阵看第 9 页，交付清单看第 12 页。根据实际内容选用，保留原生对象与公司版式。
 
 - **找版式或样张**。先查[可视化版式索引](references/layout-index.md)，根据汇报任务查看对应分类图，用“样册名 + 原页码”定位原生对象。连贯浏览可用[可编辑索引](references/layout-index.pptx)或[带书签的 PDF](references/layout-index.pdf)。只问资源时直接答复。

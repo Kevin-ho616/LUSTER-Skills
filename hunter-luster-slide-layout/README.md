@@ -22,6 +22,12 @@ npx -y skills@latest add Kevin-ho616/LUSTER-Skills --skill hunter-luster-slide-l
 
 例如“用同一组节点，先说明一次处理到哪里结束，再说明下一轮用什么作为输入”。单向流程和反馈循环会分别构图。没有返回依据时保留单向路径。
 
+## 九款职场版式 · 精密零件检测
+
+[打开可编辑样册](assets/workplace-variants.pptx) · [预览九款构图](references/workplace-variants.png) · [按页码和用途选版](references/layout-index.md)
+
+矩阵、并列、列表各有三种排法。图形、文字和表格可在 PowerPoint 里修改。中文默认用微软雅黑，英文和数字用 Arial。
+
 ## 可视化版式索引
 
 **9 份样册 · 63 张可编辑样页 · 11 类汇报任务**。点击下表中的分类，查看每张样页的缩略图、原始标题、源文件和页码。
