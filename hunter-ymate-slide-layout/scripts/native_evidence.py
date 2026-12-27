@@ -224,7 +224,7 @@ def plot(c, k, vals):
     chart = c.shapes.add_chart(types[k], Pt(43), Pt(130), Pt(485), Pt(330), data).chart
     chart.chart_style = 2
     chart.has_title = chart.has_legend = False
-    chart.font.name = "Inter Medium"
+    chart.font.name = "Arial"
     chart.font.size = Pt(13)
     chart.font.color.rgb = RGBColor.from_string(INK)
     ser = chart.series[-1]

@@ -161,10 +161,10 @@ def typeset(tf, rows, size, color=INK, bold=False, align="l"):
         run = p.add_run()
         run.text = row
         f = run.font
-        f.name, f.size, f.bold, f.color.rgb = ("Inter" if bold else "Inter Medium"), Pt(size), bold, RGBColor.from_string(color)
+        f.name, f.size, f.bold, f.color.rgb = "Arial", Pt(size), bold, RGBColor.from_string(color)
         rp = run._r.get_or_add_rPr()
         rp.set("lang", "zh-CN")
-        sub(rp, "ea", typeface="PingFang SC")
+        sub(rp, "ea", typeface="Microsoft YaHei")
 
 
 def point(x, y, r, deg):

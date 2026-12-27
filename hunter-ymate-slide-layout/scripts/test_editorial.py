@@ -18,6 +18,15 @@ PAGES = json.loads((ROOT / "references/editorial-examples.json").read_text(encod
 
 
 class Editorial(unittest.TestCase):
+    def test_default_fonts(self):
+        for path in (ROOT / "assets").glob("*.pptx"):
+            with self.subTest(asset=path.name), ZipFile(path) as source:
+                theme = ET.fromstring(source.read("ppt/theme/theme1.xml"))
+                for kind in ("majorFont", "minorFont"):
+                    fonts = theme.find(".//{*}" + kind)
+                    self.assertEqual(fonts.find("{*}latin").get("typeface"), "Arial")
+                    self.assertEqual(fonts.find("{*}ea").get("typeface"), "微软雅黑")
+
     def test_output(self):
         with TemporaryDirectory() as tmp:
             dest = Path(tmp) / "proof.pptx"
@@ -31,6 +40,8 @@ class Editorial(unittest.TestCase):
             for s in deck.slides:
                 self.assertFalse(s.element.xpath(".//p:pic|.//a:blip"))
                 self.assertTrue(s.shapes.title.is_placeholder)
+                self.assertLessEqual(set(s.element.xpath(".//a:latin/@typeface")), {"Arial"})
+                self.assertLessEqual(set(s.element.xpath(".//a:ea/@typeface")), {"Microsoft YaHei"})
             for end in ("stCxn", "endCxn"):
                 self.assertEqual(len(deck.slides[3].element.xpath(f".//a:{end}")), 3)
             chart = next(sh.chart for sh in deck.slides[4].shapes if sh.has_chart)

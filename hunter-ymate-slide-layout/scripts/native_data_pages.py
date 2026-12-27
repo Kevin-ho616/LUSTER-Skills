@@ -53,7 +53,7 @@ def metric(c, d):
     frame.name = d["measure"] + " · 右键编辑数据"
     chart = frame.chart
     chart.has_title = chart.has_legend = False
-    chart.font.name, chart.font.size, chart.font.color.rgb = "Inter Medium" if SPATIAL else "Arial", Pt(13), RGB(BODY)
+    chart.font.name, chart.font.size, chart.font.color.rgb = "Arial", Pt(13), RGB(BODY)
     for axis in (chart.category_axis, chart.value_axis):
         axis.major_tick_mark = axis.minor_tick_mark = XL_TICK_MARK.NONE
         axis.format.line.fill.background()

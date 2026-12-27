@@ -7,6 +7,12 @@
 - **[官方母版参数与标识规范](references/layouts.md)**
 - **[八页 YMATE 原生示范样册](assets/ymate-showcase-examples.pptx) · [视觉预览](references/visual-patterns-preview.jpg)**
 
+## 九款职场版式 · 虚拟拍摄
+
+[打开可编辑样册](assets/workplace-variants.pptx) · [预览九款构图](references/workplace-variants.png) · [按页码和用途选版](references/layout-index.md)
+
+矩阵、并列、列表各有三种排法。图形、文字和表格可在 PowerPoint 里修改。中文默认用微软雅黑，英文和数字用 Arial。
+
 ## 核心设计哲学与能力亮点
 
 1. **彻底禁止 HTML 生成与网页感（Zero HTML / Anti-Web-UI）**：

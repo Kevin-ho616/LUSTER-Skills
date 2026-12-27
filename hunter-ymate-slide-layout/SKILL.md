@@ -27,6 +27,8 @@ python3 -B "${SKILL_DIR}/scripts/sync_github.py"
 
 ## 先确定任务
 
+矩阵、并列和列表可从[九款职场原生样页](assets/workplace-variants.pptx)中选版。先看[九宫格预览](references/workplace-variants.png)，再按[页码和用途](references/layout-index.md)复用正文。需要多种方案时保留同一组事实，改变信息的组织方式和阅读顺序，避免只换颜色或图标。
+
 职场汇报和逻辑图先按关系查看[12 页原生样册](assets/logic-examples.pptx)与[选页说明](references/layout-index.md)。并列内容看第 3 页，职责矩阵看第 9 页，交付清单看第 12 页。根据实际内容选用，保留原生对象与公司版式。
 
 - **找版式或样张**。先看[品牌符号延展手册](references/brand-symbol-system.md)、[示范样册索引](references/layout-index.md)与[八页原生视觉示范预览](references/visual-patterns-preview.jpg)，可直接复用[八页 YMATE 示范样册](assets/ymate-showcase-examples.pptx)中的原生对象。
@@ -81,7 +83,7 @@ python3 -B "${SKILL_DIR}/scripts/sync_github.py"
 1. **阶段一 · 输出初稿（`*_draft.pptx`）**：
    - 基于 [ymate-starter.pptx](assets/ymate-starter.pptx) 副本制作，先落地完整叙事、版式与原生图形到 `*_draft.pptx`。封面继承「元客视界 · 封面」（右侧原生 `>` 裁切超级图形 + 空间轨道 + 左上官方 `.ai` 定稿组合标识），内页继承「标准内容页-带标题」（纯白 `#FFFFFF` 无底纹画布，无背景圆球/圆环/圆点 + 左上青蓝紫 `>` 引导符 + 单行 25.5–26 pt 深空灰主标题，无标题下横线 + 右上克制小巧的 `2.28 × 0.83 cm` 官方标识 + 无细线极简页脚：左下 `www.ymate3d.com` + 底部居中自动页码 + 右下 `YMATE Confidential`）。
    - **元客视界 VI 舒适排版与呼吸间距基线**（对齐 VI 06「1.6–1.8 倍阅读呼吸感」规范）：
-     - 字体：正文西文和数字用 `Inter Medium` 与 `Inter Bold`，避免可变字体落到 Thin 字重，母版原字型不动、中文用 `PingFang SC` / `Microsoft YaHei`（VI 设计稿环境可切换思源黑体）；
+     - PowerPoint 默认与凌云光一致。中文用微软雅黑（Microsoft YaHei），英文、数字及型号用 Arial。主题标题和正文、封面、页脚、图形、表格与图表统一，粗体用原生加粗。核对复制进来的对象及新增页。局部编辑既有文件时保留范围外的字体。
      - **行距与段距**：多行正文 `line_spacing = 1.45–1.55`（硬底线 `≥ 1.40`），同框标题与正文/列表段后距 `space_after = 8–11 pt`（硬底线 `≥ 6.0 pt`）；
      - **元素呼吸净空**：相邻文本框垂直间距 `≥ 0.38 cm`（硬底线 `0.28 cm`）、同行水平间距 `≥ 0.32 cm`（硬底线 `0.22 cm`）；图标/圆章/正立 `A` 与周边文字垂直间距 `≥ 0.35 cm`（硬底线 `0.26 cm`）、水平间距 `≥ 0.30 cm`（硬底线 `0.22 cm`）；细分割线上下留白 `≥ 0.30–0.45 cm`（硬底线 `0.22–0.24 cm`）；容器内边距 `≥ 0.36–0.48 cm`（硬底线 `0.28 cm`），模块外间距 `≥ 0.45 cm`（硬底线 `0.36 cm`）；
      - **对称页边距留白**：内页左右严格保留 `1.40 cm` 对称呼吸留白（正文安全区 `x = 1.40 .. 32.43 cm`、`y = 2.85 .. 17.40 cm`），右下角不设占位图形干扰正文；详细出处与口径全部写入 `notes_slide` 讲者备注。
