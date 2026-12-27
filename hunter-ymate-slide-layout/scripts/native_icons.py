@@ -319,11 +319,11 @@ def draw_icon(
     color: str = "1E6FD9",
     stroke_pt: float = 1.75,
     variant: str = "outline",
-    gradient: bool = False,
+    gradient: bool = True,
 ):
     """
     Draw any bundled Tabler icon as a SINGLE 100% native editable DrawingML `<a:custGeom>` vector shape.
-    Set `gradient=True` to paint the stroke/fill with YMATE's Cyan->Blue->Violet brand spectrum.
+    Default to the logo gradient. Use gradient=False for contrast on a colored background.
     """
     svg_path = resolve_icon_path(name, variant=variant)
     is_filled = variant == "filled" and svg_path.parent.name == "tabler-filled"
@@ -379,6 +379,7 @@ def draw_icon(
         sh._element.remove(style)
 
     hex_c = color.lstrip("#").upper()
+    gradient = gradient and hex_c != "FFFFFF"
     if is_filled:
         if gradient:
             sh.fill.gradient()
@@ -431,7 +432,7 @@ def draw_icon_badge(
     stroke_pt: float = 1.80,
     shape: str = "circle",
     variant: str = "outline",
-    gradient_icon: bool = False,
+    gradient_icon: bool = True,
     gradient_bg: bool = False,
     gradient_ring: bool = False,
 ):
@@ -457,7 +458,7 @@ def draw_icon_badge(
 
     spPr = bg_sh._element.spPr
     if gradient_bg:
-        _set_linear_gradient(spPr, ((0.0, "1FD3DE"), (0.50, "4EA8F6"), (1.0, "8B67F6")), angle_deg=45.0, alpha=1.0)
+        _set_linear_gradient(spPr, ((0.0, "1FD3DE"), (0.52, "4EA8F6"), (1.0, "8B67F6")), angle_deg=45.0, alpha=1.0)
         _set_stroke(spPr, None)
         _set_soft_glow(spPr, color="6A8EF8", blur_pt=8.0, alpha=0.28)
         icon_col = "FFFFFF"
@@ -503,7 +504,7 @@ def draw_icon_heading(
     stroke_pt: float = 1.80,
     gap_cm: float = 0.34,
     chevron_cue: bool = False,
-    gradient_icon: bool = False,
+    gradient_icon: bool = True,
     gradient_badge: bool = False,
     gradient_ring: bool = False,
 ):
@@ -611,7 +612,7 @@ def draw_icon_margin_rail(
         style = ln_sh._element.find(qn("p:style"))
         if style is not None:
             ln_sh._element.remove(style)
-        _set_linear_gradient(ln_sh._element.spPr, ((0.0, "1FD3DE"), (0.5, "4EA8F6"), (1.0, "8B67F6")), angle_deg=90.0, alpha=0.55)
+        _set_linear_gradient(ln_sh._element.spPr, ((0.0, "1FD3DE"), (0.52, "4EA8F6"), (1.0, "8B67F6")), angle_deg=90.0, alpha=0.55)
         ln_sh.line.fill.background()
         created.append(ln_sh)
 

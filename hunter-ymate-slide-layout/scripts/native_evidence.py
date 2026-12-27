@@ -57,7 +57,7 @@ def matrix(c, k):
             x = 229 + j * 673 / m
             c.shape("系列", x, 126, 10, 10, gray(100 + 132 * j / max(1, m - 1)))
             c.text(x + 16, 130, 673 / m - 17, name, 14, INK, True)
-        c.text(45, 130, 157, cols[0], 15, BODY, True)
+        c.text(45, 130, 157, cols[0], 15, RED, True)
         for i, row in enumerate(rows):
             y = at(i, n, 192, 439)
             c.text(43, y, 172, row[0], 16, INK, True)
@@ -128,7 +128,7 @@ def matrix(c, k):
             c.text(44, y, 146, row[0], 16, INK, True)
             for j in range(i + 1):
                 x = 206 + j * w
-                c.shape("对称下三角", x, y - h / 2 + 2, w - 5, h - 5, "DEDEDE" if i == j else FAINT)
+                c.shape("对称下三角", x, y - h / 2 + 2, w - 5, h - 5, PALETTE["focus"][2] if i == j else FAINT)
                 c.text(
                     x + 3,
                     y,
@@ -146,7 +146,7 @@ def matrix(c, k):
         c.text(47, 138, 148, cols[0], 15, INK, True)
         for j, t in enumerate(cols[1:]):
             c.text(204 + w * j, 138, w, t, 15, INK, True, "c")
-        rule(c, 43, 162, 871, INK, 1.35)
+        rule(c, 43, 162, 871, RED, 2)
         if k in ("heat", "bubbles"):
             values = [float(v) for row in rows for v in row[1:]]
             if not all(map(isfinite, values)):
@@ -224,7 +224,7 @@ def plot(c, k, vals):
     chart = c.shapes.add_chart(types[k], Pt(43), Pt(130), Pt(485), Pt(330), data).chart
     chart.chart_style = 2
     chart.has_title = chart.has_legend = False
-    chart.font.name = "Inter"
+    chart.font.name = "Inter Medium"
     chart.font.size = Pt(13)
     chart.font.color.rgb = RGBColor.from_string(INK)
     ser = chart.series[-1]
@@ -261,7 +261,7 @@ def plot(c, k, vals):
     if k == "mix":
         c.text(177, 278, 217, f"{sum(vals):g}", 30, INK, True, "c")
         c.text(195, 318, 181, c.d["unit"], 14, BODY, False, "c")
-    rule(c, 557, 130, 356, INK, 1.1)
+    rule(c, 557, 130, 356, RED, 1.8)
     c.text(558, 108, 350, "单位 · " + c.d["unit"], 13, BODY, True, "r")
     for i, (a, b) in enumerate(c.items):
         step = 354 / c.n

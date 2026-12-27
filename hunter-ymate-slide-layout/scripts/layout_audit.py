@@ -15,7 +15,7 @@ layout_audit.py — Hunter YMATE Slide Layout 终稿前真机字宽、舒适行�
   E08: 正文对象侵入底部母版页脚呼吸净空区（y > 17.40 cm）
   E09: HTML/网页仪表盘卡片堆砌（单页过多圆角描边卡片、网页套娃容器或满屏细彩条装饰卡）
   E10: 单页过度拥挤或小字墙（非表格页正文超量或过多 < 10.5 pt 密排正文，缺乏 PPT 留白呼吸感）
-  E11: 缺少原生矢量图标引领（多模块正文/图示页未配 Icon:* 矢量图标进行内容引领与分块）
+  E11: 多模块正文缺少清晰焦点（大字、原生图形、图标或图表等）
   E12: 图标/圆章（IconBadge:* / Icon:*）与周边文字重叠或紧贴（上下 < 0.26 cm 或左右 < 0.24 cm）
   E13: 细分割线与相邻文字过近造成挤压（横线上下 < 0.22–0.24 cm 或竖线左右 < 0.30 cm）
   E14: 正文文字超出页面右侧呼吸边距（右端 > 32.60 cm）
@@ -196,6 +196,29 @@ def measure_text_frame(tf, box_w_emu: int, default_pt: float = 14.0):
     return total_h_cm, max_w_cm, paras_info, min_ls, min_sa
 
 
+def _iter_positioned_shapes(shapes, tx=0.0, ty=0.0, sx=1.0, sy=1.0):
+    """Map nested group translations and scaling to slide EMUs. Rotation needs visual review."""
+    for sh in shapes:
+        x = tx + (sh.left or 0) * sx
+        y = ty + (sh.top or 0) * sy
+        w = (sh.width or 0) * sx
+        h = (sh.height or 0) * sy
+        if sh.shape_type != MSO_SHAPE_TYPE.GROUP:
+            yield sh, x, y, w, h
+            continue
+        xf = sh._element.xfrm
+        if xf is None:
+            yield from _iter_positioned_shapes(sh.shapes, tx, ty, sx, sy)
+            continue
+        # chOff and chExt describe the original child coordinate system.
+        child_sx = w / xf.chExt.cx if xf.chExt is not None and xf.chExt.cx else sx
+        child_sy = h / xf.chExt.cy if xf.chExt is not None and xf.chExt.cy else sy
+        if xf.chOff is not None:
+            x -= xf.chOff.x * child_sx
+            y -= xf.chOff.y * child_sy
+        yield from _iter_positioned_shapes(sh.shapes, x, y, child_sx, child_sy)
+
+
 def _is_icon_shape(sh) -> bool:
     nm = (sh.name or "").strip()
     return nm.startswith("Icon:") or nm.startswith("IconBadge:")
@@ -222,7 +245,7 @@ def _has_visible_border(sh) -> bool:
     return ln is not None and ln.find(qn("a:noFill")) is None
 
 
-def is_filled_card(sh) -> bool:
+def is_filled_card(sh, w_cm: float, h_cm: float) -> bool:
     """True if shape is a non-textbox, non-icon, non-decorative-brand container."""
     if sh.is_placeholder or sh.has_table or sh.has_chart or _is_icon_shape(sh):
         return False
@@ -231,8 +254,6 @@ def is_filled_card(sh) -> bool:
         return False
     if sh.shape_type in (MSO_SHAPE_TYPE.PICTURE, MSO_SHAPE_TYPE.GROUP):
         return False
-    w_cm = sh.width / EMU_PER_CM
-    h_cm = sh.height / EMU_PER_CM
     if w_cm < 1.8 or h_cm < 1.05:
         return False
     cNvSpPr = sh._element.find(".//" + qn("p:cNvSpPr"))
@@ -244,6 +265,9 @@ def is_filled_card(sh) -> bool:
     if spPr is None:
         return False
     has_fill = spPr.find(qn("a:solidFill")) is not None or spPr.find(qn("a:gradFill")) is not None
+    # A curved contour without straight sides is not a rectangular text container.
+    if spPr.xpath("./a:custGeom/a:pathLst/a:path/a:cubicBezTo") and not spPr.xpath("./a:custGeom/a:pathLst/a:path/a:lnTo"):
+        return False
     if spPr.find(qn("a:custGeom")) is not None and not has_fill:
         return False
     return has_fill or _has_visible_border(sh)
@@ -281,7 +305,8 @@ def audit_presentation(
         has_chart_or_table = False
         has_picture = False
         icon_count = 0
-        custom_geom_count = 0
+        has_focal_type = False
+        has_diagram = False
         bordered_round_cards = []
         css_accent_bars = 0
         total_body_chars = 0
@@ -291,12 +316,17 @@ def audit_presentation(
         slide_min_tgap = None
         slide_min_igap = None
 
-        for sh in slide.shapes:
-            x_cm = sh.left / EMU_PER_CM
-            y_cm = sh.top / EMU_PER_CM
-            w_cm = sh.width / EMU_PER_CM
-            h_cm = sh.height / EMU_PER_CM
+        for sh, x_emu, y_emu, w_emu, h_emu in _iter_positioned_shapes(slide.shapes):
+            x_cm = x_emu / EMU_PER_CM
+            y_cm = y_emu / EMU_PER_CM
+            w_cm = w_emu / EMU_PER_CM
+            h_cm = h_emu / EMU_PER_CM
             nm = (sh.name or "").strip()
+
+            # Check before skipping icon and brand shapes, including grouped artwork.
+            if not sh.is_placeholder and (y_cm + h_cm > 17.42):
+                flag(s_idx, "E08_FOOTER_INTRUSION", "error", sh.name,
+                     f"对象底边到达 {y_cm + h_cm:.2f} cm，侵入底部母版页脚净空区（上限 17.40 cm）。")
 
             if _is_icon_shape(sh):
                 rec = {"name": nm, "x0": x_cm, "y0": y_cm, "x1": x_cm + w_cm, "y1": y_cm + h_cm, "w": w_cm, "h": h_cm}
@@ -323,7 +353,7 @@ def audit_presentation(
                 })
 
             if _is_ymate_brand_shape(sh) and "Frame" not in nm:
-                custom_geom_count += 1
+                has_diagram |= min(w_cm, h_cm) >= 1.5
                 if "Apex" in nm:
                     raw_icons.append({
                         "name": nm,
@@ -333,8 +363,8 @@ def audit_presentation(
                 continue
 
             spPr = sh._element.find(qn("p:spPr"))
-            if spPr is not None and spPr.find(qn("a:custGeom")) is not None:
-                custom_geom_count += 1
+            if spPr is not None and min(w_cm, h_cm) >= 1.5:
+                has_diagram |= bool(spPr.xpath("./a:custGeom|./a:prstGeom[not(@prst='rect' or @prst='roundRect')]"))
 
             # Detect CSS-style thin border-left / border-top accent bars (0.06..0.16 cm thin stripes)
             if not sh.is_placeholder and not sh.has_table and not sh.has_chart and sh.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE:
@@ -345,7 +375,7 @@ def audit_presentation(
             if sh.is_placeholder and sh.placeholder_format.idx == 0:
                 t_txt = sh.text.strip()
                 if t_txt:
-                    _, max_tw_cm, p_info, _, _ = measure_text_frame(sh.text_frame, sh.width, default_pt=26.0)
+                    _, max_tw_cm, p_info, _, _ = measure_text_frame(sh.text_frame, int(w_emu), default_pt=26.0)
                     total_title_lines = sum(len(p["lines"]) for p in p_info)
                     if total_title_lines >= 2 or "\n" in t_txt:
                         flag(s_idx, "E07_TITLE_WRAP", "error", sh.name,
@@ -360,12 +390,7 @@ def audit_presentation(
             if sh.shape_type == MSO_SHAPE_TYPE.PICTURE:
                 has_picture = True
 
-            # Check Footer Intrusion on all non-placeholder shapes (E08)
-            if not sh.is_placeholder and (y_cm + h_cm > 17.42):
-                flag(s_idx, "E08_FOOTER_INTRUSION", "error", sh.name,
-                     f"对象底边到达 {y_cm + h_cm:.2f} cm，侵入底部母版页脚净空区（上限 17.40 cm）。")
-
-            if is_filled_card(sh):
+            if is_filled_card(sh, w_cm, h_cm):
                 card_rec = {
                     "name": sh.name,
                     "x0": x_cm, "y0": y_cm, "x1": x_cm + w_cm, "y1": y_cm + h_cm,
@@ -380,7 +405,8 @@ def audit_presentation(
             # Audit Table cells
             if sh.has_table:
                 tbl = sh.table
-                col_widths = [c.width for c in tbl.columns]
+                col_scale = w_emu / sh.width if sh.width else 1.0
+                col_widths = [int(c.width * col_scale) for c in tbl.columns]
                 for r_i, row in enumerate(tbl.rows):
                     for c_i, cell in enumerate(row.cells):
                         ct = cell.text.strip()
@@ -403,7 +429,7 @@ def audit_presentation(
             if not getattr(sh, "has_text_frame", False) or not sh.text.strip():
                 continue
 
-            th_cm, tw_cm, p_info, min_ls, min_sa = measure_text_frame(sh.text_frame, sh.width)
+            th_cm, tw_cm, p_info, min_ls, min_sa = measure_text_frame(sh.text_frame, int(w_emu))
             anchor = sh.text_frame.vertical_anchor
             if str(anchor).endswith("MIDDLE (3)") or "MIDDLE" in str(anchor):
                 eff_y0 = y_cm + max(0.0, (h_cm - th_cm) / 2.0)
@@ -438,6 +464,7 @@ def audit_presentation(
 
             # E01: Cramped under-title subtitle strip or bottom footnote clutter
             max_sz = max((p["size_pt"] for p in p_info), default=14.0)
+            has_focal_type |= max_sz >= 30
             if 1.92 <= y_cm <= 2.48 and w_cm >= 15.0 and max_sz <= 14.5 and "返回总览" not in sh.text:
                 flag(s_idx, "E01_FORBIDDEN_SUBTITLE", "error", sh.name,
                      f"检测到紧贴标题下方的紧凑导语小字（y={y_cm:.2f} cm, '{sh.text.strip()[:26]}…'），按规范须移除或上移释放留白。")
@@ -661,9 +688,9 @@ def audit_presentation(
                 flag(s_idx, "E10_TINY_BODY_FONT", "error", f"Slide {s_idx:02d}",
                      f"单页有 {tiny_body_frames} 处正文字号 < 10.5 pt，阅读吃力且偏网页密排风；常规内页正文建议 ≥ 12 pt，精炼文字给画面留出呼吸空间。")
 
-            if icon_count == 0 and not has_chart_or_table and not has_picture and len(text_items) >= 4:
+            if not (icon_count or has_diagram or has_focal_type) and not has_chart_or_table and not has_picture and len(text_items) >= 4:
                 flag(s_idx, "E11_MISSING_LEAD_ICONS", "error", f"Slide {s_idx:02d}",
-                     "多模块正文/图示页缺少矢量图标（0 个 Icon:*），建议调用 scripts/native_icons.py 为并列分块、流程步骤或架构层配齐统一线性图标。")
+                     "多模块文字缺少主次，请突出关键判断或读数，或用有业务含义的原生主图和图标分组。")
 
         slide_issues = [it for it in issues if it["slide"] == s_idx]
         slide_metrics.append({

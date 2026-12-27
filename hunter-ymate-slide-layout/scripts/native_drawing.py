@@ -73,7 +73,7 @@ def paint(s, fill=None, stroke=None, weight=1, angle=0):
         grad.clear()
         stops = sub(grad, "gsLst")
         for i, c in enumerate(fill):
-            stop = sub(stops, "gs", pos=round(i * 100000 / (len(fill) - 1)))
+            stop = sub(stops, "gs", pos=52000 if i == 1 and fill == SPECTRUM else round(i * 100000 / (len(fill) - 1)))
             rgb = sub(stop, "srgbClr", val=c[:6])
             if len(c) > 6:
                 sub(rgb, "alpha", val=round(float(c[6:]) * 1000))
@@ -147,7 +147,7 @@ def typeset(tf, rows, size, color=INK, bold=False, align="l"):
     tf.word_wrap = False
     tf.auto_size = MSO_AUTO_SIZE.NONE
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    gap = round(size * 0.28, 1)
+    gap = max(6, round(size * 0.28, 1))
     for i, row in enumerate(rows):
         p = tf.add_paragraph() if i else tf.paragraphs[0]
         p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
@@ -161,7 +161,7 @@ def typeset(tf, rows, size, color=INK, bold=False, align="l"):
         run = p.add_run()
         run.text = row
         f = run.font
-        f.name, f.size, f.bold, f.color.rgb = "Inter", Pt(size), bold, RGBColor.from_string(color)
+        f.name, f.size, f.bold, f.color.rgb = ("Inter" if bold else "Inter Medium"), Pt(size), bold, RGBColor.from_string(color)
         rp = run._r.get_or_add_rPr()
         rp.set("lang", "zh-CN")
         sub(rp, "ea", typeface="PingFang SC")
@@ -288,6 +288,7 @@ class Canvas:
                     size_cm=g_pt * pt_to_cm,
                     color=stroke_col,
                     stroke_pt=stroke_w,
+                    gradient=stroke_col != WHITE,
                 )
 
         if badge == "none":

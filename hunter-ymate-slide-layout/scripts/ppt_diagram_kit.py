@@ -272,7 +272,7 @@ THEMES = {
         "accent_deep": "6941E0",
         "focal_hi": "1FD3DE",
         "focal_mid": "4EA8F6",
-        "focal_deep": "6941E0",
+        "focal_deep": "8B67F6",
         "focal_glow": "4EA8F6",
         "focal_rim": "D6F4F9",
         "focal_text": "FFFFFF",

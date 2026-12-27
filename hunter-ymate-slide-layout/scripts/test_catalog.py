@@ -74,6 +74,11 @@ class CatalogTest(unittest.TestCase):
                 slide = add_diagram(deck, p)
                 root = slide.element
                 self.assertEqual(root.cSld.get("name"), k)
+                self.assertTrue(root.xpath(
+                    ".//a:gradFill[a:gsLst/a:gs[@pos='0']/a:srgbClr[@val='1FD3DE'] "
+                    "and a:gsLst/a:gs[@pos='52000']/a:srgbClr[@val='4EA8F6'] "
+                    "and a:gsLst/a:gs[@pos='100000']/a:srgbClr[@val='8B67F6']]"
+                ), k)
                 self.assertFalse(root.xpath(".//p:pic|.//a:blip"))
                 ids = root.xpath(".//p:cNvPr/@id")
                 self.assertEqual(len(ids), len(set(ids)))
