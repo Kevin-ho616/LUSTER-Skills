@@ -142,7 +142,7 @@ def typeset(tf, rows, size, color=INK, bold=False, align="l"):
     tf.word_wrap = False
     tf.auto_size = MSO_AUTO_SIZE.NONE
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    gap = round(size * 0.25, 1)
+    gap = max(4, round(size * 0.25, 1))
     for i, row in enumerate(rows):
         p = tf.add_paragraph() if i else tf.paragraphs[0]
         p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]

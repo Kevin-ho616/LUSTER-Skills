@@ -8,6 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from lxml import etree as ET
+import native_editorial
 from native_catalog import BASIC, CATALOG, options
 from native_drawing import (
     BODY,
@@ -852,10 +853,10 @@ class Diagram(Canvas):
             self.text(41, 480, 878, self.d["caption"], 15, BODY, True, "c")
 
 
-def new_deck():
+def new_deck(keep_cover=False):
     prs = Presentation(ROOT / "assets/luster-starter.pptx")
     ids = prs.slides._sldIdLst
-    for s in list(ids):
+    for s in list(ids)[int(keep_cover):]:
         prs.part.drop_rel(s.rId)
         ids.remove(s)
     # Do not retain the starter cover in the file preview.
@@ -881,12 +882,24 @@ def choices(d):
 
 
 def plan(d):
+    if d.get("kind") in ("cover", "reading", "statement", native_editorial.SUBJECT):
+        return d["kind"]
     return choices(d)[0]
 
 
 def add_diagram(prs, d):
     errors = []
-    for route in choices(d):
+    kind = d.get("kind")
+    first = None
+    if kind in ("statement", "reading", native_editorial.SUBJECT):
+        first = kind
+        routes = [kind]
+    else:
+        routes = choices(d)
+        first = native_editorial.preferred(d) if kind and "layout" not in d else None
+        if first:
+            routes = [first, *routes]
+    for route in routes:
         n = len(prs.slides)
         try:
             if route in ("aperture", "camera", "compare", "detail", "overlap") and "motif" not in d:
@@ -899,7 +912,8 @@ def add_diagram(prs, d):
                     pass
                 elif route not in {"index", "itinerary", "wheel", "track", "iris", "ribbon", "dial", "list"}:
                     raise ValueError("原始关系与版式不匹配")
-            return _draw(prs, d, route)
+            slide = native_editorial.draw(prs, d, route) if route == first else _draw(prs, d, route)
+            return slide
         except (KeyError, ValueError) as ex:
             if len(prs.slides) > n:
                 ids = prs.slides._sldIdLst
@@ -1042,15 +1056,31 @@ def paginate(page):
 def build(pages, target):
     if not pages:
         raise ValueError("请提供至少一页内容")
-    prs = new_deck()
-    for i, page in enumerate(pages, 1):
+    cover = pages[0].get("kind") == "cover"
+    prs = new_deck(keep_cover=cover)
+    if cover:
+        data = pages[0]
+        if data.keys() - {"kind", "title", "subtitle", "credit", "note"}:
+            raise ValueError("封面仅替换公司起稿内的标题、副题和署名")
+        slide = prs.slides[0]
+        for idx, key in enumerate(("title", "subtitle", "credit")):
+            ph = slide.placeholders[idx]
+            parts = data.get(key, "").split("\n")
+            if len(parts) > len(ph.text_frame.paragraphs):
+                raise ValueError("封面请按原占位符行数填入文字")
+            for j, para in enumerate(ph.text_frame.paragraphs):
+                para.runs[0].text = parts[j] if j < len(parts) else ""
+                for run in para.runs[1:]:
+                    run.text = ""
+        slide.notes_slide.notes_text_frame.text = data.get("note", "")
+    for i, page in enumerate(pages[int(cover):], 1+int(cover)):
         try:
             for part in paginate(page):
                 add_diagram(prs, part)
         except (KeyError, ValueError) as ex:
             raise ValueError(f"第 {i} 页 {page.get('title', '')} · {ex}") from ex
     save(prs, target)
-    return [(s._element.cSld.get("name"), s.shapes.title.text) for s in prs.slides]
+    return [(s._element.cSld.get("name") or s.slide_layout.name, s.shapes.title.text) for s in prs.slides]
 
 
 if __name__ == "__main__":
