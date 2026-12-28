@@ -15,7 +15,7 @@ layout_audit.py — Hunter LUSTER Slide Layout 终稿前真机字宽、行距间
   E08: 正文对象侵入底部母版页脚呼吸净空区（y > 17.42 cm）
   E09: HTML/网页仪表盘卡片堆砌（圆角套娃容器、过多圆角描边卡片或 CSS 细彩条滥用）
   E10: 单页过度拥挤或小字墙（非表格页正文超量或过多 < 10.5 pt 密排正文）
-  E11: 多模块正文缺少清晰焦点（大字、原生图形、图标或图表等）
+  E11: 缺少原生矢量图标或视觉锚点引领（多模块纯文字页未配图标/图表/原生主图）
   E12: 疑似 HTML 整页栅格截图、大面积深色填充块或以 Emoji 替代原生矢量图标
 """
 
@@ -310,8 +310,7 @@ def audit_presentation(pptx_path: Path, check_anti_html: bool = True) -> list[di
         has_chart_or_table = False
         has_picture = False
         icon_count = 0
-        has_focal_type = False
-        has_diagram = False
+        custom_geom_count = 0
         bordered_round_cards = []
         css_accent_bars = 0
         total_body_chars = 0
@@ -332,8 +331,8 @@ def audit_presentation(pptx_path: Path, check_anti_html: bool = True) -> list[di
                 continue
 
             spPr = sh._element.find(qn("p:spPr"))
-            if spPr is not None and min(w_cm, h_cm) >= 1.5:
-                has_diagram |= bool(spPr.xpath("./a:custGeom|./a:prstGeom[not(@prst='rect' or @prst='roundRect')]"))
+            if spPr is not None and spPr.find(qn("a:custGeom")) is not None:
+                custom_geom_count += 1
 
             # Large dark fill check (LUSTER light-canvas law)
             if not sh.is_placeholder and not sh.has_table and not sh.has_chart and sh.shape_type != MSO_SHAPE_TYPE.PICTURE:
@@ -422,7 +421,6 @@ def audit_presentation(pptx_path: Path, check_anti_html: bool = True) -> list[di
 
             # E01: Forbidden subtitle below title or bottom footnote text wall
             max_sz = max((p["size_pt"] for p in p_info), default=14.0)
-            has_focal_type |= max_sz >= 30
             if 2.05 <= y_cm <= 3.30 and x_cm <= 3.20 and w_cm >= 11.5 and h_cm <= 1.25 and max_sz <= 17.5 and "返回总览" not in sh.text:
                 flag(s_idx, "E01_FORBIDDEN_SUBTITLE", "error", sh.name,
                      f"检测到主标题下方存在小标题/导语行（y={y_cm:.2f} cm, '{sh.text.strip()[:26]}'），标准内页默认不加小标题，请移除并留白。")
@@ -572,9 +570,9 @@ def audit_presentation(pptx_path: Path, check_anti_html: bool = True) -> list[di
             if tiny_body_frames >= 5:
                 flag(s_idx, "E10_TINY_BODY_FONT", "error", f"Slide {s_idx:02d}",
                      f"单页有 {tiny_body_frames} 处正文字号 < 10.5 pt，阅读吃力且偏网页密排风；常规内页正文建议 ≥ 12–14 pt。")
-            if not (icon_count or has_diagram or has_focal_type) and not has_chart_or_table and not has_picture and len(text_items) >= 3:
+            if icon_count == 0 and custom_geom_count == 0 and not has_chart_or_table and not has_picture and len(text_items) >= 3:
                 flag(s_idx, "E11_MISSING_LEAD_ICONS", "error", f"Slide {s_idx:02d}",
-                     "多模块文字缺少主次，请突出关键判断或读数，或用有业务含义的原生主图和图标分组。")
+                     "多模块纯文字页缺少原生矢量图标或主图引领，请调用 scripts/native_icons.py 为并列分块、流程步骤或周边节点配齐彩色原生图标。")
 
     return issues
 
