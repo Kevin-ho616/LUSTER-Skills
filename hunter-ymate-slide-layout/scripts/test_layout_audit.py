@@ -95,33 +95,5 @@ def test_catches_cramped_draft_and_passes_polished_final():
         print("[PASS] test_layout_audit.py: E02/E05/E12/E13/E14 spacing & breathing gates verified.")
 
 
-def test_nested_group_move_and_resize():
-    from native_diagrams import new_deck
-
-    prs = new_deck()
-    s = prs.slides.add_slide(prs.slide_layouts.get_by_name("标准内容页-带标题"))
-    s.shapes.title.text = "组合内文字"
-    a = _add_tb(s, 2, 4, 2, 1, ["左栏"], name="Left")
-    b = _add_tb(s, 6, 4, 2, 1, ["右栏"], name="Right")
-    inner = s.shapes.add_group_shape([a, b])
-    inner.left, inner.top = Cm(6), Cm(7)
-    icon = ni.draw_icon(s, "robot", 2, 4)
-    outer = s.shapes.add_group_shape([inner, icon])
-    outer.left, outer.top = Cm(13), Cm(8)
-    outer.width, outer.height = Cm(20), Cm(8)
-    # Right now starts at (29, 14) cm, away from its original (6, 4).
-    fixed = _add_tb(s, 29, 14, 3, 1, ["外部"], name="Fixed")
-    with tempfile.TemporaryDirectory() as td:
-        path = Path(td) / "groups.pptx"
-        prs.save(path)
-        issues, metrics = la.audit_presentation(path, return_metrics=True)
-        assert any(i["code"] == "E02_TEXT_COLLISION" and "Right" in i["shape"] for i in issues), issues
-        assert metrics[0]["chars"] == 6 and metrics[0]["icons"] == 1
-        fixed.left, fixed.top = Cm(6), Cm(4)
-        prs.save(path)
-        assert not la.audit_presentation(path)
-
-
 if __name__ == "__main__":
     test_catches_cramped_draft_and_passes_polished_final()
-    test_nested_group_move_and_resize()

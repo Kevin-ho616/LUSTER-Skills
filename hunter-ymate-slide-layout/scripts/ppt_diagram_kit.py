@@ -20,8 +20,7 @@ from pptx.oxml.ns import qn
 SLIDE_W = 13.333
 SLIDE_H = 7.5
 DEFAULT_FONT = "Microsoft YaHei"
-LATIN_FONT = "Arial"
-TABULAR_FONT = LATIN_FONT
+TABULAR_FONT = "DIN Alternate"   # Verified uniform 0-9 advance width on macOS for aligned KPIs/metrics
 MONO_FONT = "Menlo"              # Strict monospace fallback for tabular latency/engineering tables
 
 # ---------------------------------------------------------------------------
@@ -273,7 +272,7 @@ THEMES = {
         "accent_deep": "6941E0",
         "focal_hi": "1FD3DE",
         "focal_mid": "4EA8F6",
-        "focal_deep": "8B67F6",
+        "focal_deep": "6941E0",
         "focal_glow": "4EA8F6",
         "focal_rim": "D6F4F9",
         "focal_text": "FFFFFF",
@@ -857,7 +856,7 @@ def add_textbox(
     slide, cx, cy, w, h, text,
     font_size=10.5, color="1A396B", bold=False,
     align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-    font_name=LATIN_FONT, word_wrap=False, line_spacing=1.12,
+    font_name=DEFAULT_FONT, word_wrap=False, line_spacing=1.12,
     anchor_left=False, anchor_right=False, letter_spacing=0, alpha=1.0,
     ea_font_name=None,
 ):
@@ -913,7 +912,7 @@ def add_two_line_label(
     p1.alignment = align
     r1 = p1.add_run()
     r1.text = cn_text
-    r1.font.name = LATIN_FONT
+    r1.font.name = DEFAULT_FONT
     r1.font.size = Pt(cn_size)
     r1.font.bold = cn_bold
     r1.font.color.rgb = RGBColor.from_string(cn_color.lstrip("#"))
@@ -924,7 +923,7 @@ def add_two_line_label(
         p2.alignment = align
         r2 = p2.add_run()
         r2.text = en_text
-        r2.font.name = LATIN_FONT
+        r2.font.name = DEFAULT_FONT
         r2.font.size = Pt(en_size)
         r2.font.bold = False
         rPr2 = r2._r.get_or_add_rPr()
@@ -985,7 +984,7 @@ def add_tiered_text(
     if line_spacing is None:
         is_multiline_body = (level == "body") and (word_wrap or ("\n" in text))
         line_spacing = 1.32 if is_multiline_body else 1.14
-    fname = TABULAR_FONT if (tabular or level == "kpi") else LATIN_FONT
+    fname = TABULAR_FONT if (tabular or level == "kpi") else DEFAULT_FONT
     return add_textbox(
         slide, cx, cy, w, h, text,
         font_size=size, color=color, bold=use_bold,
@@ -2270,7 +2269,7 @@ def draw_bracket_tag(slide, cx, cy, text, theme, font_size=8.6, w=1.45, alpha=0.
     for seg, col, a, is_b in [("[ ", bc, 0.85 if bracket_color else 0.68, bold), (text, tc, alpha, bold), (" ]", bc, 0.85 if bracket_color else 0.68, bold)]:
         r = p.add_run()
         r.text = seg
-        r.font.name = LATIN_FONT
+        r.font.name = DEFAULT_FONT
         r.font.size = Pt(font_size)
         r.font.bold = is_b
         rPr = r._r.get_or_add_rPr()
@@ -3576,7 +3575,7 @@ def draw_metric_rows(
 ):
     """
     Executive right-aligned tabular numeral comparison block (Rule #8 + Rule #11):
-    Left-aligned Chinese metric labels + right-aligned tabular lining figures (Arial / Menlo)
+    Left-aligned Chinese metric labels + right-aligned tabular lining figures (DIN Alternate / Menlo)
     separated by subtle 0.5pt hairlines, with optional single-row focal highlight.
     rows: list of (label, metric_str) tuples. Returns bottom Y coordinate.
     """

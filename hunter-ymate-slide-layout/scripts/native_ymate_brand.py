@@ -58,7 +58,7 @@ YMATE_VIOLET_DEEP = "6941E0"   # High contrast (>= 5.6:1 on white)
 # Official 3-stop luminous spectrum: Cyan -> Electric Blue -> Radiant Violet
 YMATE_GRADIENT = (
     (0.0, YMATE_CYAN),
-    (0.52, YMATE_BLUE),
+    (0.50, YMATE_BLUE),
     (1.0, YMATE_VIOLET),
 )
 
@@ -71,57 +71,6 @@ CHEVRON_ASPECT = CHEVRON_W / CHEVRON_H  # 0.576923
 APEX_W = 26000
 APEX_H = 15000
 APEX_ASPECT = APEX_W / APEX_H  # 1.733333
-
-
-def apply_logo_gradient(slide):
-    """Style only the generated foreground. Preserve dark reading text and data-series identity."""
-    from native_drawing import PALETTE
-    accents = {tone[0] for tone in PALETTE.values()} | {YMATE_CYAN, YMATE_BLUE, YMATE_VIOLET, YMATE_VIOLET_DEEP}
-    tints = {tone[2] for tone in PALETTE.values()} | {YMATE_MIST_CYAN, YMATE_MIST_BLUE, YMATE_MIST_VIOLET}
-    faces = {tone[3] for tone in PALETTE.values()}
-    bevels = {tone[4] for tone in PALETTE.values()}
-
-    # Keep the legend and distinct category slices paired. Only the focus uses the signature.
-    if slide._element.cSld.get("name") == "mix":
-        accents = {YMATE_BLUE_DEEP}
-
-    def style(root):
-        for fill in root.xpath(".//a:solidFill|.//a:gradFill"):
-            parent = fill.getparent()
-            kind = etree.QName(parent).localname
-            if kind not in ("spPr", "ln", "rPr", "tcPr"):
-                continue
-            colors = tuple(v.get("val") for v in fill.iter(qn("a:srgbClr")))
-            if not colors:
-                continue
-            if colors in faces or (len(colors) == 1 and colors[0] in tints):
-                opacity = .18 if kind == "tcPr" else .12
-            elif colors in bevels or (len(colors) == 1 and colors[0] in accents):
-                opacity = 1
-            else:
-                continue
-            if fill.find(".//" + qn("a:alpha")) is not None:
-                continue
-            # Substitute the fill in place, preserving connector ends, transforms and run properties.
-            fill.clear()
-            fill.tag = qn("a:gradFill")
-            stops = etree.SubElement(fill, qn("a:gsLst"))
-            for pos, color in YMATE_GRADIENT:
-                gs = etree.SubElement(stops, qn("a:gs"), pos=str(round(pos*100000)))
-                rgb = etree.SubElement(gs, qn("a:srgbClr"), val=color)
-                if opacity < 1:
-                    etree.SubElement(rgb, qn("a:alpha"), val=str(round(opacity*100000)))
-                if kind == "rPr":
-                    # Same editable logo stops, darker on white to keep labels legible.
-                    lum = "78000" if int(parent.get("sz", 0)) >= 2600 else "53000"
-                    etree.SubElement(rgb, qn("a:lumMod"), val=lum)
-            etree.SubElement(fill, qn("a:lin"), ang="0", scaled="1")
-
-    style(slide._element)
-    for shape in slide.shapes:
-        if shape.has_chart and len(shape.chart.series) == 1:
-            style(shape.chart._chartSpace)
-
 
 
 def _rgb(hex_color: str) -> RGBColor:
@@ -277,12 +226,16 @@ def _set_soft_glow(spPr, color: str = "5E96F6", blur_pt: float = 22.0, alpha: fl
     al.set("val", str(max(1000, min(100000, int(round(alpha * 100000))))))
 
 
-def _set_font(run, size_pt: float, color: str, bold: bool = False, latin: str = "Arial", ea: str = "Microsoft YaHei"):
-    """Use the same Latin and East Asian defaults as LUSTER."""
+def _set_font(run, size_pt: float, color: str, bold: bool = False, latin: str = "Inter", ea: str = "PingFang SC"):
+    """
+    Set crisp modern geometric sans-serif typography matching YMATE VI (Inter + PingFang SC / YaHei).
+    Note: `PingFang SC` renders ultra-clean modern sans in macOS Keynote & PowerPoint; Windows PowerPoint
+    falls back cleanly to `Microsoft YaHei` via theme/EA settings when PingFang is absent.
+    """
     run.font.size = Pt(size_pt)
     run.font.bold = bold
     run.font.color.rgb = _rgb(color)
-    run.font.name = latin
+    run.font.name = ea
     rPr = run._r.get_or_add_rPr()
     rPr.set("lang", "zh-CN")
     for tag, face in (("a:latin", latin), ("a:ea", ea), ("a:cs", latin)):

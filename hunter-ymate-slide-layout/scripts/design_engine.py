@@ -705,7 +705,7 @@ def draw_editorial_callout(
     """
     Ultra-clean, box-free Swiss editorial typographic annotation (ZERO heavy card box!).
     Consists of: a razor-sharp top accent rule (or vertical accent tick) + bold H3 title
-    + crisp regular body lines (<= 22 CJK chars) + optional tabular Arial KPI.
+    + crisp regular body lines (<= 22 CJK chars) + optional tabular DIN Alternate KPI.
     Returns bottom Y coordinate.
     """
     sc = kit.get_type_scale(density)

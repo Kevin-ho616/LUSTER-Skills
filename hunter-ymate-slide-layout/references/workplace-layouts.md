@@ -27,9 +27,9 @@
 | | **08** 三至四支柱能力总览 | 纯白画布上 `draw_icon_heading(..., chevron_cue=True)` + 细竖分割线，零卡片框 | `ymate-starter.pptx` P02 |
 | **C. 品牌与概念** | **09** 品牌符号延展矩阵 | 3×2 极简展示台呈现 `>` 六大原生延展（超级图形/阵列/指引/画框/微标/空间之门） | `ymate-showcase-examples.pptx` P02 |
 | | **10** 空间透视概念主视觉 | 左侧核心技术宣言 + 右侧 3D `draw_spatial_portal` 演绎动捕/光场/虚拍空间 | `native_ymate_brand.py` |
-| **D. 数据与查表** | **11** 单一标杆大数值聚焦 | 左侧 `draw_chevron_frame` 超大 `Arial Bold` 指标 + 右侧两条无框图标口径解读 | `native_diagrams.py` (`kpi`) |
+| **D. 数据与查表** | **11** 单一标杆大数值聚焦 | 左侧 `draw_chevron_frame` 超大 `Inter Bold` 指标 + 右侧两条无框图标口径解读 | `native_diagrams.py` (`kpi`) |
 | | **12** 左图右折角洞察（60∶40） | 左侧原生 Excel 柱/折线图（雾灰基线 vs YMATE 蓝）+ 右侧 `draw_chevron_frame` + 图标要点 | `ymate-showcase-examples.pptx` P06 |
-| | **13** 多维指标小图并列 | 2–3 个同尺度原生小图横排，末端直接标值，统一 `Arial` 字号 | `native_diagrams.py` (`bars` / `trend`) |
+| | **13** 多维指标小图并列 | 2–3 个同尺度原生小图横排，末端直接标值，统一 `Inter` 字号 | `native_diagrams.py` (`bars` / `trend`) |
 | | **14** 瀑布图 / 增效拆解桥 | 原生堆积柱图拆解成本或效率变化，负向/关键项以深空间蓝或紫色直标 | `native_diagrams.py` (`waterfall`) |
 | | **15** 高密度产品规格查表 | 雾灰表头 + `#4EA8F6` 表头底线 + 极简水平行线，单位进列头、无竖网格 | `ymate-starter.pptx` P02 |
 | **E. 视觉实证** | **16** 硬件主图 + 部件引线标注 | 动捕相机/光场棚高清主图居中或偏左，细引线配线性图标直指核心部件 | `native_diagrams.py` (`camera`) |

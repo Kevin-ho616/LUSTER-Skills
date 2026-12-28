@@ -95,8 +95,8 @@ A wafer-thin isometric slab of horizontal footprint `(du, dv)` and vertical wall
 5. **Front-V specular bevel ridge** (open polyline `[(0,dv,0), (du,dv,0), (du,0,0)]` with `0.75-1.25pt` bright specular `<a:ln><a:gradFill>` peaking at the center front corner `(du,dv,0)`!).
 
 ### F. CJK Typography Hygiene, Tabular Numerals & 6-Tier Focal Scale Discipline
-- Always set BOTH `run.font.name = "Arial"` AND `<a:ea typeface="Microsoft YaHei"/>` (East Asian font slot inside `<a:rPr>`).
-- **Tabular Lining Numerals for Metrics/KPIs**: For vertical KPI/latency/SLA/ROI tables or numeric columns, set `<a:latin typeface="Arial"/>` paired with `<a:ea typeface="Microsoft YaHei"/>` so attached Chinese units (`亿` / `倍` / `万`) stay crisp while digits & decimals align vertically (`align=PP_ALIGN.RIGHT`).
+- Always set BOTH `run.font.name` AND `<a:ea typeface="PingFang SC"/>` (East Asian font slot inside `<a:rPr>`).
+- **Tabular Lining Numerals for Metrics/KPIs**: For vertical KPI/latency/SLA/ROI tables or numeric columns, set `<a:latin typeface="DIN Alternate"/>` (or `"Arial"` / `"Menlo"`, all verified `0–9` uniform advance width) paired with `<a:ea typeface="PingFang SC"/>` so attached Chinese units (`亿` / `倍` / `万`) stay crisp while digits & decimals align vertically (`align=PP_ALIGN.RIGHT`).
 - **Line Measure & Leading**: Set `tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0` and `tf.word_wrap = False` on single-line labels (`line_spacing=1.10`). On multi-line body paragraphs (`word_wrap=True` or `\n`), explicitly set `p.line_spacing = 1.28–1.42` so Chinese ideographs breathe cleanly, and cap card line widths to `12–22` CJK chars (hard ceiling `<= 28–32` chars).
 - **Two-Weight Discipline**: Explicitly set `run.font.bold = False` on all subtitles, body copy, tags, and captions (`Bold` reserved solely for `H1 / Focal / KPI / H2 / H3`).
 - Always pull font sizes from `kit.get_type_scale("standard" | "high_density")` and spacing/grid coordinates from `kit.SPACE_SCALE` & `kit.make_12col_grid(slide)`; group Level-3 items via `kit.draw_hairline_group_list(...)` / `kit.draw_metric_rows(...)` instead of nested rounded boxes.

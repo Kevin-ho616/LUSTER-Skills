@@ -343,7 +343,7 @@ def relation(c, k):
         for a, b in c.d["links"]:
             y = ys[a - 1]
             v = ys[b - 1]
-            col = RED if c.focus < 0 or c.focus in (a - 1, b - 1) else "ACACAC"
+            col = RED if c.focus in (a - 1, b - 1) else "ACACAC"
             c.line([(304, y), (485, y, 476, v, 648, v)], col, 2 if col == RED else 1.2)
             arrow(c, 649, v, 0, 6, col)
         for i, y in enumerate(ys):
