@@ -555,10 +555,10 @@ def draw_icon_heading(
     r.font.size = Pt(font_pt)
     r.font.bold = True
     r.font.color.rgb = _rgb(color)
-    r.font.name = "PingFang SC"
+    r.font.name = "Arial"
     rPr = r._r.get_or_add_rPr()
     rPr.set("lang", "zh-CN")
-    for tag, face in (("a:latin", "Inter"), ("a:ea", "PingFang SC"), ("a:cs", "Inter")):
+    for tag, face in (("a:latin", "Arial"), ("a:ea", "Microsoft YaHei"), ("a:cs", "Arial")):
         el = rPr.find(qn(tag))
         if el is None:
             el = etree.SubElement(rPr, qn(tag))
@@ -642,9 +642,9 @@ def draw_icon_margin_rail(
             r.font.size = Pt(11.8)
             r.font.bold = is_focus
             r.font.color.rgb = _rgb("2F3135" if is_focus else "5A6373")
-            r.font.name = "PingFang SC"
+            r.font.name = "Arial"
             rPr = r._r.get_or_add_rPr()
-            for tag, face in (("a:latin", "Inter"), ("a:ea", "PingFang SC"), ("a:cs", "Inter")):
+            for tag, face in (("a:latin", "Arial"), ("a:ea", "Microsoft YaHei"), ("a:cs", "Arial")):
                 el = rPr.find(qn(tag))
                 if el is None:
                     el = etree.SubElement(rPr, qn(tag))

@@ -226,16 +226,12 @@ def _set_soft_glow(spPr, color: str = "5E96F6", blur_pt: float = 22.0, alpha: fl
     al.set("val", str(max(1000, min(100000, int(round(alpha * 100000))))))
 
 
-def _set_font(run, size_pt: float, color: str, bold: bool = False, latin: str = "Inter", ea: str = "PingFang SC"):
-    """
-    Set crisp modern geometric sans-serif typography matching YMATE VI (Inter + PingFang SC / YaHei).
-    Note: `PingFang SC` renders ultra-clean modern sans in macOS Keynote & PowerPoint; Windows PowerPoint
-    falls back cleanly to `Microsoft YaHei` via theme/EA settings when PingFang is absent.
-    """
+def _set_font(run, size_pt: float, color: str, bold: bool = False, latin: str = "Arial", ea: str = "Microsoft YaHei"):
+    """Use the same Latin and East Asian defaults as LUSTER."""
     run.font.size = Pt(size_pt)
     run.font.bold = bold
     run.font.color.rgb = _rgb(color)
-    run.font.name = ea
+    run.font.name = latin
     rPr = run._r.get_or_add_rPr()
     rPr.set("lang", "zh-CN")
     for tag, face in (("a:latin", latin), ("a:ea", ea), ("a:cs", latin)):
